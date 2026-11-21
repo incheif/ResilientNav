@@ -1,0 +1,7 @@
+string sensor_name
+string fault_type
+float32 severity
+float32 duration
+---
+bool success
+string message

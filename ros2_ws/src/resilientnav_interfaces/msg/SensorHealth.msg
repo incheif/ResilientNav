@@ -1,0 +1,8 @@
+std_msgs/Header header
+string sensor_name
+float32 health_score
+string status
+float32 frequency
+builtin_interfaces/Time last_timestamp
+string failure_reason
+float32 estimated_reliability

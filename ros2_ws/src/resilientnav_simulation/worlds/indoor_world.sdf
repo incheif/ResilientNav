@@ -1,0 +1,152 @@
+<sdf version="1.8">
+  <world name="indoor_world">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+
+    <!-- Sunlight -->
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <!-- Ground Plane -->
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>50 50</size>
+            </plane>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>1.0</mu>
+                <mu2>1.0</mu2>
+              </ode>
+            </friction>
+          </surface>
+        </collision>
+        <visual name="visual">
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>50 50</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.8 0.8 0.8 1</ambient>
+            <diffuse>0.8 0.8 0.8 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Outer Perimeter Walls (10m x 10m room with corridors) -->
+    <model name="outer_walls">
+      <static>true</static>
+      <link name="link">
+        <!-- North Wall -->
+        <collision name="north_wall_col">
+          <pose>0 5 1 0 0 0</pose>
+          <geometry><box><size>10 0.2 2</size></box></geometry>
+        </collision>
+        <visual name="north_wall_vis">
+          <pose>0 5 1 0 0 0</pose>
+          <geometry><box><size>10 0.2 2</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.7 0.7 0.7 1</diffuse></material>
+        </visual>
+
+        <!-- South Wall -->
+        <collision name="south_wall_col">
+          <pose>0 -5 1 0 0 0</pose>
+          <geometry><box><size>10 0.2 2</size></box></geometry>
+        </collision>
+        <visual name="south_wall_vis">
+          <pose>0 -5 1 0 0 0</pose>
+          <geometry><box><size>10 0.2 2</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.7 0.7 0.7 1</diffuse></material>
+        </visual>
+
+        <!-- East Wall -->
+        <collision name="east_wall_col">
+          <pose>5 0 1 0 0 0</pose>
+          <geometry><box><size>0.2 10 2</size></box></geometry>
+        </collision>
+        <visual name="east_wall_vis">
+          <pose>5 0 1 0 0 0</pose>
+          <geometry><box><size>0.2 10 2</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.7 0.7 0.7 1</diffuse></material>
+        </visual>
+
+        <!-- West Wall -->
+        <collision name="west_wall_col">
+          <pose>-5 0 1 0 0 0</pose>
+          <geometry><box><size>0.2 10 2</size></box></geometry>
+        </collision>
+        <visual name="west_wall_vis">
+          <pose>-5 0 1 0 0 0</pose>
+          <geometry><box><size>0.2 10 2</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.7 0.7 0.7 1</diffuse></material>
+        </visual>
+
+        <!-- Internal Room Divider 1 -->
+        <collision name="div1_col">
+          <pose>-1.5 1.5 1 0 0 0</pose>
+          <geometry><box><size>4.0 0.2 2</size></box></geometry>
+        </collision>
+        <visual name="div1_vis">
+          <pose>-1.5 1.5 1 0 0 0</pose>
+          <geometry><box><size>4.0 0.2 2</size></box></geometry>
+          <material><ambient>0.5 0.5 0.7 1</ambient><diffuse>0.6 0.6 0.8 1</diffuse></material>
+        </visual>
+
+        <!-- Internal Room Divider 2 -->
+        <collision name="div2_col">
+          <pose>2.0 -1.5 1 0 0 0</pose>
+          <geometry><box><size>0.2 4.0 2</size></box></geometry>
+        </collision>
+        <visual name="div2_vis">
+          <pose>2.0 -1.5 1 0 0 0</pose>
+          <geometry><box><size>0.2 4.0 2</size></box></geometry>
+          <material><ambient>0.5 0.5 0.7 1</ambient><diffuse>0.6 0.6 0.8 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Static Obstacles -->
+    <model name="obstacle_box1">
+      <static>true</static>
+      <pose>2.5 2.5 0.4 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><box><size>0.8 0.8 0.8</size></box></geometry></collision>
+        <visual name="vis"><geometry><box><size>0.8 0.8 0.8</size></box></geometry><material><ambient>0.8 0.4 0.1 1</ambient></material></visual>
+      </link>
+    </model>
+
+    <model name="obstacle_cylinder">
+      <static>true</static>
+      <pose>-2.5 -2.5 0.5 0 0 0</pose>
+      <link name="link">
+        <collision name="col"><geometry><cylinder><radius>0.4</radius><length>1.0</length></cylinder></geometry></collision>
+        <visual name="vis"><geometry><cylinder><radius>0.4</radius><length>1.0</length></cylinder></geometry><material><ambient>0.2 0.7 0.3 1</ambient></material></visual>
+      </link>
+    </model>
+
+  </world>
+</sdf>
