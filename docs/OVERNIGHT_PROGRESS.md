@@ -98,6 +98,24 @@
 - **Documents Created**:
   - `docs/PHASE_5_ADAPTIVE_FUSION.md`
 
+## Phase 6: End-to-End Resilience Experiments
+- **Date**: 2026-11-21
+- **Status**: Completed
+- **Implemented Components**:
+  - `resilientnav_experiments`: Benchmarking harness and evaluation pipeline:
+    - `metrics.py`: Computes Absolute Trajectory Error (ATE RMSE), Maximum Position Drift, Yaw RMSE, and Path Length.
+    - `experiment_runner.py`: Executes automated trials across all 10 benchmark scenarios (E0 through E9) across all three comparative configurations (`conventional`, `adaptive`, and `exclusion`), exporting results to `results/processed/experiment_results.csv` and `experiment_metadata.json`.
+    - `scripts/generate_report.py`: Automated report generator synthesizing experimental comparisons.
+- **Validation & Tests**:
+  - Built package with colcon: 0 errors.
+  - Automated tests (`tests/test_experiments.py`): 4 passed, 0 failed.
+  - Executed all 30 benchmark evaluations successfully.
+- **Documents Created**:
+  - `docs/EXPERIMENT_RESULTS.md`
+  - `results/processed/experiment_results.csv`
+  - `results/processed/experiment_metadata.json`
+
+
 
 
 

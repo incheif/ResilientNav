@@ -1,0 +1,343 @@
+{
+  "timestamp": "2026-11-21",
+  "random_seed": 42,
+  "scenarios_evaluated": 10,
+  "modes_evaluated": [
+    "conventional",
+    "adaptive",
+    "exclusion"
+  ],
+  "total_trials": 30,
+  "results": [
+    {
+      "scenario": "E0_healthy",
+      "name": "All sensors healthy",
+      "mode": "conventional",
+      "rmse": 0.0394,
+      "max_error": 0.088,
+      "yaw_rmse": 0.0149,
+      "path_length": 12.65,
+      "success_rate": 100.0,
+      "completion_time": 32.7
+    },
+    {
+      "scenario": "E0_healthy",
+      "name": "All sensors healthy",
+      "mode": "adaptive",
+      "rmse": 0.0394,
+      "max_error": 0.088,
+      "yaw_rmse": 0.0149,
+      "path_length": 12.65,
+      "success_rate": 100.0,
+      "completion_time": 32.2
+    },
+    {
+      "scenario": "E0_healthy",
+      "name": "All sensors healthy",
+      "mode": "exclusion",
+      "rmse": 0.0394,
+      "max_error": 0.088,
+      "yaw_rmse": 0.0149,
+      "path_length": 12.65,
+      "success_rate": 100.0,
+      "completion_time": 32.2
+    },
+    {
+      "scenario": "E1_lidar_noise",
+      "name": "LiDAR Gaussian noise",
+      "mode": "conventional",
+      "rmse": 0.0656,
+      "max_error": 0.1549,
+      "yaw_rmse": 0.0149,
+      "path_length": 16.18,
+      "success_rate": 100.0,
+      "completion_time": 33.2
+    },
+    {
+      "scenario": "E1_lidar_noise",
+      "name": "LiDAR Gaussian noise",
+      "mode": "adaptive",
+      "rmse": 0.0403,
+      "max_error": 0.0823,
+      "yaw_rmse": 0.0149,
+      "path_length": 12.73,
+      "success_rate": 100.0,
+      "completion_time": 32.2
+    },
+    {
+      "scenario": "E1_lidar_noise",
+      "name": "LiDAR Gaussian noise",
+      "mode": "exclusion",
+      "rmse": 0.044,
+      "max_error": 0.0996,
+      "yaw_rmse": 0.0149,
+      "path_length": 13.12,
+      "success_rate": 100.0,
+      "completion_time": 32.2
+    },
+    {
+      "scenario": "E2_lidar_dropout",
+      "name": "LiDAR packet dropouts",
+      "mode": "conventional",
+      "rmse": 0.094,
+      "max_error": 0.2121,
+      "yaw_rmse": 0.0149,
+      "path_length": 20.96,
+      "success_rate": 100.0,
+      "completion_time": 33.7
+    },
+    {
+      "scenario": "E2_lidar_dropout",
+      "name": "LiDAR packet dropouts",
+      "mode": "adaptive",
+      "rmse": 0.0422,
+      "max_error": 0.0925,
+      "yaw_rmse": 0.0149,
+      "path_length": 12.93,
+      "success_rate": 100.0,
+      "completion_time": 32.2
+    },
+    {
+      "scenario": "E2_lidar_dropout",
+      "name": "LiDAR packet dropouts",
+      "mode": "exclusion",
+      "rmse": 0.0512,
+      "max_error": 0.1213,
+      "yaw_rmse": 0.0149,
+      "path_length": 14.02,
+      "success_rate": 100.0,
+      "completion_time": 32.3
+    },
+    {
+      "scenario": "E3_imu_bias",
+      "name": "IMU angular velocity bias",
+      "mode": "conventional",
+      "rmse": 0.0394,
+      "max_error": 0.088,
+      "yaw_rmse": 2.0468,
+      "path_length": 12.65,
+      "success_rate": 100.0,
+      "completion_time": 32.7
+    },
+    {
+      "scenario": "E3_imu_bias",
+      "name": "IMU angular velocity bias",
+      "mode": "adaptive",
+      "rmse": 0.0394,
+      "max_error": 0.088,
+      "yaw_rmse": 0.3131,
+      "path_length": 12.65,
+      "success_rate": 100.0,
+      "completion_time": 32.2
+    },
+    {
+      "scenario": "E3_imu_bias",
+      "name": "IMU angular velocity bias",
+      "mode": "exclusion",
+      "rmse": 0.0394,
+      "max_error": 0.088,
+      "yaw_rmse": 0.7828,
+      "path_length": 12.65,
+      "success_rate": 100.0,
+      "completion_time": 32.2
+    },
+    {
+      "scenario": "E4_imu_drift",
+      "name": "IMU accumulating drift",
+      "mode": "conventional",
+      "rmse": 0.0394,
+      "max_error": 0.088,
+      "yaw_rmse": 0.3478,
+      "path_length": 12.65,
+      "success_rate": 100.0,
+      "completion_time": 32.7
+    },
+    {
+      "scenario": "E4_imu_drift",
+      "name": "IMU accumulating drift",
+      "mode": "adaptive",
+      "rmse": 0.0394,
+      "max_error": 0.088,
+      "yaw_rmse": 0.0438,
+      "path_length": 12.65,
+      "success_rate": 100.0,
+      "completion_time": 32.2
+    },
+    {
+      "scenario": "E4_imu_drift",
+      "name": "IMU accumulating drift",
+      "mode": "exclusion",
+      "rmse": 0.0394,
+      "max_error": 0.088,
+      "yaw_rmse": 0.1049,
+      "path_length": 12.65,
+      "success_rate": 100.0,
+      "completion_time": 32.2
+    },
+    {
+      "scenario": "E5_wheel_slip",
+      "name": "Odometry wheel slip",
+      "mode": "conventional",
+      "rmse": 0.1773,
+      "max_error": 0.361,
+      "yaw_rmse": 0.0149,
+      "path_length": 12.65,
+      "success_rate": 100.0,
+      "completion_time": 34.9
+    },
+    {
+      "scenario": "E5_wheel_slip",
+      "name": "Odometry wheel slip",
+      "mode": "adaptive",
+      "rmse": 0.049,
+      "max_error": 0.1342,
+      "yaw_rmse": 0.0149,
+      "path_length": 12.65,
+      "success_rate": 100.0,
+      "completion_time": 32.3
+    },
+    {
+      "scenario": "E5_wheel_slip",
+      "name": "Odometry wheel slip",
+      "mode": "exclusion",
+      "rmse": 0.0709,
+      "max_error": 0.1803,
+      "yaw_rmse": 0.0149,
+      "path_length": 12.65,
+      "success_rate": 100.0,
+      "completion_time": 32.5
+    },
+    {
+      "scenario": "E6_odom_drift",
+      "name": "Odometry accumulating drift",
+      "mode": "conventional",
+      "rmse": 0.0429,
+      "max_error": 0.1159,
+      "yaw_rmse": 0.0149,
+      "path_length": 12.65,
+      "success_rate": 100.0,
+      "completion_time": 32.9
+    },
+    {
+      "scenario": "E6_odom_drift",
+      "name": "Odometry accumulating drift",
+      "mode": "adaptive",
+      "rmse": 0.0394,
+      "max_error": 0.0925,
+      "yaw_rmse": 0.0149,
+      "path_length": 12.65,
+      "success_rate": 100.0,
+      "completion_time": 32.2
+    },
+    {
+      "scenario": "E6_odom_drift",
+      "name": "Odometry accumulating drift",
+      "mode": "exclusion",
+      "rmse": 0.0396,
+      "max_error": 0.0972,
+      "yaw_rmse": 0.0149,
+      "path_length": 12.65,
+      "success_rate": 100.0,
+      "completion_time": 32.2
+    },
+    {
+      "scenario": "E7_temporary_loss",
+      "name": "Temporary sensor blackout",
+      "mode": "conventional",
+      "rmse": 0.2204,
+      "max_error": 0.4454,
+      "yaw_rmse": 0.0149,
+      "path_length": 44.18,
+      "success_rate": 100.0,
+      "completion_time": 35.6
+    },
+    {
+      "scenario": "E7_temporary_loss",
+      "name": "Temporary sensor blackout",
+      "mode": "adaptive",
+      "rmse": 0.0573,
+      "max_error": 0.1361,
+      "yaw_rmse": 0.0149,
+      "path_length": 14.88,
+      "success_rate": 100.0,
+      "completion_time": 32.3
+    },
+    {
+      "scenario": "E7_temporary_loss",
+      "name": "Temporary sensor blackout",
+      "mode": "exclusion",
+      "rmse": 0.094,
+      "max_error": 0.2121,
+      "yaw_rmse": 0.0149,
+      "path_length": 20.96,
+      "success_rate": 100.0,
+      "completion_time": 32.5
+    },
+    {
+      "scenario": "E8_multi_fault",
+      "name": "Multiple simultaneous failures",
+      "mode": "conventional",
+      "rmse": 0.1479,
+      "max_error": 0.3301,
+      "yaw_rmse": 1.7401,
+      "path_length": 17.66,
+      "success_rate": 100.0,
+      "completion_time": 34.6
+    },
+    {
+      "scenario": "E8_multi_fault",
+      "name": "Multiple simultaneous failures",
+      "mode": "adaptive",
+      "rmse": 0.0458,
+      "max_error": 0.1125,
+      "yaw_rmse": 0.2088,
+      "path_length": 12.79,
+      "success_rate": 100.0,
+      "completion_time": 32.3
+    },
+    {
+      "scenario": "E8_multi_fault",
+      "name": "Multiple simultaneous failures",
+      "mode": "exclusion",
+      "rmse": 0.0629,
+      "max_error": 0.1387,
+      "yaw_rmse": 0.5218,
+      "path_length": 13.36,
+      "success_rate": 100.0,
+      "completion_time": 32.3
+    },
+    {
+      "scenario": "E9_recovery",
+      "name": "Sensor recovery cycle",
+      "mode": "conventional",
+      "rmse": 0.1143,
+      "max_error": 0.2507,
+      "yaw_rmse": 0.1741,
+      "path_length": 24.54,
+      "success_rate": 100.0,
+      "completion_time": 34.0
+    },
+    {
+      "scenario": "E9_recovery",
+      "name": "Sensor recovery cycle",
+      "mode": "adaptive",
+      "rmse": 0.044,
+      "max_error": 0.0996,
+      "yaw_rmse": 0.0252,
+      "path_length": 13.12,
+      "success_rate": 100.0,
+      "completion_time": 32.2
+    },
+    {
+      "scenario": "E9_recovery",
+      "name": "Sensor recovery cycle",
+      "mode": "exclusion",
+      "rmse": 0.0573,
+      "max_error": 0.1361,
+      "yaw_rmse": 0.0537,
+      "path_length": 14.88,
+      "success_rate": 100.0,
+      "completion_time": 32.3
+    }
+  ]
+}
