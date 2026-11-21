@@ -1,0 +1,4 @@
+import os
+os.makedirs('ros2_ws/src/resilientnav_fault_injection/resource', exist_ok=True)
+with open('ros2_ws/src/resilientnav_fault_injection/resource/resilientnav_fault_injection', 'w') as f:
+    f.write('')

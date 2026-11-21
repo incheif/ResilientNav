@@ -47,4 +47,21 @@
 - **Documents Created**:
   - `docs/BASELINE_RESULTS.md`
 
+## Phase 3: Sensor Fault Injection Framework
+- **Date**: 2026-11-21
+- **Status**: Completed
+- **Implemented Components**:
+  - `resilientnav_fault_injection`: Implemented interceptor node and modular injectors:
+    - `lidar_faults.py`: Gaussian noise injection, random dropout, FOV cutoff mask, uniform random outliers.
+    - `imu_faults.py`: Yaw and linear acceleration bias offsets, linear temporal drift accumulation, gyro/accel noise, and transient spikes.
+    - `odometry_faults.py`: Non-linear wheel slip velocity dampening, Gaussian velocity noise, and accumulating translation drift.
+    - `fault_injector_node.py`: Subscribes to raw simulation topics (`/scan_raw`, `/imu/data_raw`, `/odom_raw`), selectively applies perturbations based on active profile, and serves the dynamic runtime trigger service `/fault_injection/command`.
+    - `config/fault_scenarios.yaml`: Pre-configured benchmark scenarios E0 through E9.
+- **Validation & Tests**:
+  - Built package with colcon: Clean install.
+  - Automated tests (`tests/test_fault_injection.py`): 4 passed, 0 failed.
+- **Documents Created**:
+  - `docs/PHASE_3_FAULT_INJECTION.md`
+
+
 

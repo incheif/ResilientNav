@@ -1,0 +1,62 @@
+fault_scenarios:
+  random_seed: 42
+
+  # E0: Baseline / Healthy
+  E0_healthy:
+    lidar: {fault: "none", severity: 0.0}
+    imu: {fault: "none", severity: 0.0}
+    odometry: {fault: "none", severity: 0.0}
+
+  # E1: LiDAR Gaussian Range Noise
+  E1_lidar_noise:
+    lidar: {fault: "noise", severity: 0.25}
+    imu: {fault: "none", severity: 0.0}
+    odometry: {fault: "none", severity: 0.0}
+
+  # E2: LiDAR Packet Dropouts
+  E2_lidar_dropout:
+    lidar: {fault: "dropout", severity: 0.40}
+    imu: {fault: "none", severity: 0.0}
+    odometry: {fault: "none", severity: 0.0}
+
+  # E3: IMU Angular Velocity Bias
+  E3_imu_bias:
+    lidar: {fault: "none", severity: 0.0}
+    imu: {fault: "bias", severity: 0.15}
+    odometry: {fault: "none", severity: 0.0}
+
+  # E4: IMU Accumulating Yaw Drift
+  E4_imu_drift:
+    lidar: {fault: "none", severity: 0.0}
+    imu: {fault: "drift", severity: 0.02}
+    odometry: {fault: "none", severity: 0.0}
+
+  # E5: Odometry Wheel Slip
+  E5_wheel_slip:
+    lidar: {fault: "none", severity: 0.0}
+    imu: {fault: "none", severity: 0.0}
+    odometry: {fault: "wheel_slip", severity: 0.45}
+
+  # E6: Odometry Accumulating Position Drift
+  E6_odom_drift:
+    lidar: {fault: "none", severity: 0.0}
+    imu: {fault: "none", severity: 0.0}
+    odometry: {fault: "drift", severity: 0.05}
+
+  # E7: Temporary Sensor Blackout
+  E7_temporary_loss:
+    lidar: {fault: "dropout", severity: 1.0}
+    imu: {fault: "none", severity: 0.0}
+    odometry: {fault: "none", severity: 0.0}
+
+  # E8: Multi-Sensor Simultaneous Degradation
+  E8_multi_fault:
+    lidar: {fault: "dropout", severity: 0.3}
+    imu: {fault: "bias", severity: 0.10}
+    odometry: {fault: "wheel_slip", severity: 0.35}
+
+  # E9: Sensor Recovery Cycle
+  E9_recovery:
+    lidar: {fault: "dropout", severity: 0.5}
+    imu: {fault: "drift", severity: 0.01}
+    odometry: {fault: "none", severity: 0.0}
