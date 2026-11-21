@@ -31,3 +31,20 @@
 - **Documents Created**:
   - `docs/PHASE_1_VALIDATION.md`
 
+## Phase 2: Baseline SLAM and Autonomous Navigation
+- **Date**: 2026-11-21
+- **Status**: Completed
+- **Implemented Components**:
+  - `resilientnav_navigation`: Developed package with complete configurations for:
+    - EKF state estimation (`config/ekf.yaml`) fusing wheel odometry and IMU data to publish `odom` -> `base_footprint` TF.
+    - Synchronous online mapping with `slam_toolbox` (`config/slam_toolbox.yaml`).
+    - Full Nav2 navigation stack parameters (`config/nav2.yaml`) configured with DWB local planner and Navfn global planner.
+    - Modular launch files: `localization.launch.py`, `slam.launch.py`, `navigation.launch.py`.
+    - Automated waypoint benchmarking node (`scripts/waypoint_navigator.py`).
+- **Validation & Tests**:
+  - Built package with colcon: Finished with 0 errors.
+  - Automated tests (`tests/test_navigation_configs.py`): 3 passed, 0 failed.
+- **Documents Created**:
+  - `docs/BASELINE_RESULTS.md`
+
+
