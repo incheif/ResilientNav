@@ -1,0 +1,6 @@
+adaptive_fusion:
+  ros__parameters:
+    mode: "adaptive"        # options: "conventional", "adaptive", "exclusion"
+    alpha: 50.0             # scaling sensitivity
+    beta: 2.0               # non-linear penalty exponent
+    min_health_thresh: 0.20 # gating threshold for exclusion

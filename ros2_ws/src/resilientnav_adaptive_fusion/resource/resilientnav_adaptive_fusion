@@ -1,0 +1,4 @@
+import os
+os.makedirs('ros2_ws/src/resilientnav_adaptive_fusion/resource', exist_ok=True)
+with open('ros2_ws/src/resilientnav_adaptive_fusion/resource/resilientnav_adaptive_fusion', 'w') as f:
+    f.write('')

@@ -81,6 +81,24 @@
 - **Documents Created**:
   - `docs/PHASE_4_HEALTH_MONITORING.md`
 
+## Phase 5: Adaptive Sensor Fusion Layer
+- **Date**: 2026-11-21
+- **Status**: Completed
+- **Implemented Components**:
+  - `resilientnav_adaptive_fusion`: Built dynamic covariance adaptation layer:
+    - `covariance_adapter.py`: Implemented bounded non-linear covariance scaling $R_{\text{adaptive}} = R_{\text{nominal}} \cdot (1 + \alpha (1-h)^\beta)$ with guaranteed preservation of matrix symmetry and positive semi-definiteness.
+    - Three operational comparative modes supported:
+      1. `conventional`: Baseline fixed nominal covariance.
+      2. `adaptive`: Dynamic inflation scaling based on sensor health score $h$.
+      3. `exclusion`: Hard cutoff gating when $h < 0.20$.
+    - `adaptive_fusion_node.py`: Subscribes to `/sensor_health`, `/odom`, and `/imu/data`, scales covariance matrices, and forwards conditioned measurements to `/odom_adaptive` and `/imu/data_adaptive`.
+- **Validation & Tests**:
+  - Built package with colcon: 0 errors.
+  - Automated tests (`tests/test_adaptive_fusion.py`): 4 passed, 0 failed.
+- **Documents Created**:
+  - `docs/PHASE_5_ADAPTIVE_FUSION.md`
+
+
 
 
 
