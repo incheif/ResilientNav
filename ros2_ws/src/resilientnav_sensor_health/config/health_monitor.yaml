@@ -1,0 +1,10 @@
+health_monitor:
+  ros__parameters:
+    lidar_expected_hz: 10.0
+    imu_expected_hz: 50.0
+    odom_expected_hz: 30.0
+    publish_rate_hz: 5.0
+    smoothing_alpha: 0.2
+    healthy_threshold: 0.85
+    degraded_threshold: 0.50
+    unreliable_threshold: 0.20

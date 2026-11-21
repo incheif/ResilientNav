@@ -1,0 +1,4 @@
+import os
+os.makedirs('ros2_ws/src/resilientnav_sensor_health/resource', exist_ok=True)
+with open('ros2_ws/src/resilientnav_sensor_health/resource/resilientnav_sensor_health', 'w') as f:
+    f.write('')

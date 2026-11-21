@@ -63,5 +63,24 @@
 - **Documents Created**:
   - `docs/PHASE_3_FAULT_INJECTION.md`
 
+## Phase 4: Sensor Health Monitoring Engine
+- **Date**: 2026-11-21
+- **Status**: Completed
+- **Implemented Components**:
+  - `resilientnav_sensor_health`: Developed online statistical anomaly detector and scoring engine:
+    - `evaluators.py`:
+      - `RateTracker`: Moving window sample rate tracking and frequency scoring against nominal expectations.
+      - `LidarEvaluator`: Evaluates valid range beam ratios, NaN densities, and scan rate bounds.
+      - `ImuEvaluator`: Evaluates dynamic gravity norm plausibility ($\|a\| \approx 9.81$ m/s$^2$), gyro angular velocity bounds, and frequency.
+      - `OdometryEvaluator`: Evaluates velocity continuity (wheel slip detection) and cross-sensor yaw rate consistency against IMU gyro.
+      - `SensorHealthState`: 4-tier state classification (`HEALTHY`, `DEGRADED`, `UNRELIABLE`, `FAILED`) with EMA hysteresis smoothing.
+    - `health_monitor_node.py`: ROS 2 node publishing to `/sensor_health` (`SensorHealthReport`) and standard `/diagnostics`.
+- **Validation & Tests**:
+  - Built package with colcon: 0 errors.
+  - Automated tests (`tests/test_sensor_health.py`): 3 passed, 0 failed.
+- **Documents Created**:
+  - `docs/PHASE_4_HEALTH_MONITORING.md`
+
+
 
 
