@@ -1,0 +1,48 @@
+/* Hallmark · tokens.css · theme: Cobalt/Terminal · genre: technical */
+:root {
+  /* Surfaces & Paper (OKLCH) */
+  --color-paper: oklch(0.14 0.02 250);
+  --color-paper-1: oklch(0.18 0.025 250);
+  --color-paper-2: oklch(0.22 0.03 250);
+  --color-paper-3: oklch(0.28 0.035 250);
+
+  /* Borders & Rules */
+  --color-rule: oklch(0.26 0.03 250);
+  --color-rule-subtle: oklch(0.20 0.02 250);
+  --color-rule-focus: oklch(0.68 0.16 230);
+
+  /* Typography / Inks */
+  --color-ink: oklch(0.96 0.01 240);
+  --color-ink-dim: oklch(0.78 0.02 245);
+  --color-ink-muted: oklch(0.55 0.03 245);
+
+  /* Accents */
+  --color-accent: oklch(0.70 0.16 220);
+  --color-accent-dim: oklch(0.35 0.09 220);
+  --color-accent-glow: oklch(0.70 0.16 220 / 0.15);
+
+  /* Sensor Statuses */
+  --color-healthy: oklch(0.72 0.17 155);
+  --color-degraded: oklch(0.75 0.16 75);
+  --color-unreliable: oklch(0.68 0.18 45);
+  --color-failed: oklch(0.62 0.22 25);
+
+  /* Fonts */
+  --font-display: 'Space Grotesk', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Spacing (4pt scale) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+
+  /* Radii */
+  --radius-xs: 3px;
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+}

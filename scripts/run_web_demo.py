@@ -11,7 +11,21 @@ import sys
 PORT = 8080
 
 def main():
-    web_dir = os.path.join(os.path.dirname(__file__), "..", "web")
+    base_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+    dist_dir = os.path.join(base_dir, "web-app", "dist")
+    legacy_web_dir = os.path.join(base_dir, "web")
+
+    if os.path.isdir(dist_dir) and os.path.isfile(os.path.join(dist_dir, "index.html")):
+        web_dir = dist_dir
+        app_type = "React + Tailwind + Three/Canvas Workbench (Production Bundle)"
+    elif os.path.isdir(legacy_web_dir):
+        web_dir = legacy_web_dir
+        app_type = "Standalone HTML5 Interactive Dashboard"
+    else:
+        print("[ERROR] Neither 'web-app/dist' nor 'web' directory found.")
+        print("Run 'cd web-app && npm run build' first.")
+        sys.exit(1)
+
     os.chdir(web_dir)
 
     Handler = http.server.SimpleHTTPRequestHandler
@@ -19,6 +33,7 @@ def main():
         url = f"http://localhost:{PORT}/index.html"
         print(f"=======================================================")
         print(f" ResilientNav Interactive Demonstration Server")
+        print(f" Mode: {app_type}")
         print(f" Serving at: {url}")
         print(f" Press Ctrl+C to stop.")
         print(f"=======================================================")

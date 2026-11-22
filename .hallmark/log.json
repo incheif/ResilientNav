@@ -1,0 +1,10 @@
+[
+  {
+    "date": "2026-11-22",
+    "macrostructure": "Workbench",
+    "theme": "Cobalt",
+    "genre": "technical",
+    "enrichment": "Tier-A Canvas Simulation",
+    "brief": "ResilientNav · Autonomous robotics workbench with live EKF/SLAM resilience simulation and interactive fault-injection telemetry"
+  }
+]

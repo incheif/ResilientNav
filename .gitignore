@@ -17,6 +17,14 @@ htmlcov/
 # Results and logs
 results/raw/*.bag
 results/raw/*.db3
+
+# Web App artifacts
+node_modules/
+web-app/node_modules/
+dist/
+web-app/dist/
+.vite/
+web-app/.vite/
 results/processed/*.csv
 
 # Editor & OS files
