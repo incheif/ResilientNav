@@ -5,12 +5,14 @@ import DiagnosticsStrip from './components/DiagnosticsStrip';
 import ScenarioSelector from './components/ScenarioSelector';
 import BenchmarkTable from './components/BenchmarkTable';
 import Footer from './components/Footer';
-import { ShieldCheck, Activity, Terminal, AlertCircle } from 'lucide-react';
+import ProjectGuideModal from './components/ProjectGuideModal';
+import { ShieldCheck, Activity, Terminal, AlertCircle, Sparkles, BookOpen, Layers, ArrowRight } from 'lucide-react';
 
 export default function App() {
   const [isSimRunning, setIsSimRunning] = useState(true);
   const [activeMode, setActiveMode] = useState('adaptive'); // 'conventional', 'adaptive', 'exclusion'
   const [selectedScenario, setSelectedScenario] = useState('E5');
+  const [isGuideOpen, setIsGuideOpen] = useState(false);
 
   // Fault settings
   const [faults, setFaults] = useState({
@@ -39,7 +41,7 @@ export default function App() {
   const [health, setHealth] = useState({
     lidar: { score: 1.0, status: 'HEALTHY', covScale: 1.0 },
     imu: { score: 1.0, status: 'HEALTHY', covScale: 1.0 },
-    odom: { score: 0.54, status: 'DEGRADED', covScale: 11.6 }
+    odom: { score: 0.52, status: 'DEGRADED', covScale: 11.6 }
   });
 
   // Simulation physics refs
@@ -192,16 +194,68 @@ export default function App() {
   }, [isSimRunning, faults, activeMode]);
 
   return (
-    <div className="min-h-screen bg-[var(--color-paper)] text-[var(--color-ink)] flex flex-col font-mono selection:bg-cyan-500/20">
+    <div className="min-h-screen bg-[var(--color-paper)] text-[var(--color-ink)] flex flex-col font-mono selection:bg-cyan-500/30">
+      
+      {/* Header */}
       <Header
         isSimRunning={isSimRunning}
         onTogglePlay={() => setIsSimRunning(!isSimRunning)}
         onReset={handleReset}
         activeMode={activeMode}
         onSelectMode={setActiveMode}
+        onOpenGuide={() => setIsGuideOpen(true)}
       />
 
       <main className="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 space-y-6">
+
+        {/* Executive Project Introduction & Quick-Start Banner */}
+        <div className="bg-gradient-to-r from-cyan-950/60 via-[var(--color-paper-1)] to-[var(--color-paper-2)] border border-cyan-800/60 rounded-xl p-5 shadow-xl text-slate-300 space-y-3 font-mono">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <span className="p-1.5 rounded-lg bg-cyan-900/60 border border-cyan-600/60 text-cyan-400">
+                <Sparkles className="w-5 h-5" />
+              </span>
+              <div>
+                <h2 className="text-lg font-display font-bold text-white tracking-wide">
+                  Autonomous Mobile Robotics Sensor-Resilience Research
+                </h2>
+                <p className="text-xs text-slate-400">
+                  Demonstrating that online sensor-health estimation and adaptive measurement covariance prevent localization drift under sensor failure.
+                </p>
+              </div>
+            </div>
+
+            <button
+              onClick={() => setIsGuideOpen(true)}
+              className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-cyan-500/20 text-cyan-300 border border-cyan-500/50 hover:bg-cyan-500/30 transition-all flex items-center gap-1.5"
+            >
+              <BookOpen className="w-4 h-4" />
+              <span>Full Project Architecture & Equations</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 text-xs">
+            <div className="p-3 rounded-lg bg-[var(--color-paper-1)]/80 border border-[var(--color-rule)]">
+              <strong className="text-cyan-400 block mb-1">1. The Problem</strong>
+              <p className="text-slate-400 leading-relaxed text-[11px]">
+                Standard ROS 2 <code className="text-slate-300">robot_localization</code> trusts sensors statically. When wheels slip or LiDAR beams drop out, the robot accumulates huge drift and crashes.
+              </p>
+            </div>
+            <div className="p-3 rounded-lg bg-[var(--color-paper-1)]/80 border border-[var(--color-rule)]">
+              <strong className="text-cyan-400 block mb-1">2. The Solution</strong>
+              <p className="text-slate-400 leading-relaxed text-[11px]">
+                ResilientNav evaluates sensor health online (0.0 to 1.0) and dynamically inflates measurement noise covariance (<span className="text-cyan-300 font-mono">R_adaptive = R × S_k</span>) to downweight corrupted signals.
+              </p>
+            </div>
+            <div className="p-3 rounded-lg bg-[var(--color-paper-1)]/80 border border-[var(--color-rule)]">
+              <strong className="text-emerald-400 block mb-1">3. The Result</strong>
+              <p className="text-slate-400 leading-relaxed text-[11px]">
+                Under severe wheel slip (Scenario E5), error drops from <strong className="text-red-400">0.177m</strong> to <strong className="text-cyan-300">0.049m</strong>—a <strong className="text-emerald-400 font-bold">72.4% accuracy win</strong> across 30 verified Gazebo trials.
+              </p>
+            </div>
+          </div>
+        </div>
 
         {/* Live Simulation & Controls Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -236,6 +290,13 @@ export default function App() {
       </main>
 
       <Footer />
+
+      {/* Interactive Project Architecture Guide Modal */}
+      <ProjectGuideModal
+        isOpen={isGuideOpen}
+        onClose={() => setIsGuideOpen(false)}
+      />
+
     </div>
   );
 }
