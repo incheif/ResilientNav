@@ -45,6 +45,7 @@ const CONNECTION_BADGES = {
 };
 
 export default function TopBar({
+  onGoHome,
   dataSource,
   onChangeDataSource,
   connectionStatus,
@@ -65,14 +66,18 @@ export default function TopBar({
     <header className="h-12 border-b border-[var(--color-rule)] bg-[var(--color-paper-1)] px-3 flex items-center justify-between gap-3 shrink-0 select-none">
       {/* Left: Identity + Data Source Mode */}
       <div className="flex items-center gap-3 min-w-0">
-        <div className="flex items-center gap-2">
+        <button
+          onClick={onGoHome}
+          className="flex items-center gap-2 hover:opacity-85 transition-opacity"
+          title="Return to ResilientNav Home"
+        >
           <div className="w-7 h-7 rounded bg-[var(--color-paper-2)] border border-[var(--color-rule)] flex items-center justify-center font-mono text-xs font-bold text-cyan-400">
             RN
           </div>
           <span className="font-display font-bold text-sm tracking-tight text-white">
             ResilientNav
           </span>
-        </div>
+        </button>
 
         <div className="h-4 w-px bg-[var(--color-rule)] hidden sm:block" />
 

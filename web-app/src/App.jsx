@@ -2,9 +2,11 @@ import React, { useState, useEffect, useRef } from 'react';
 import TopBar from './components/layout/TopBar';
 import NavRail from './components/layout/NavRail';
 import InspectorPanel from './components/layout/InspectorPanel';
+import HomeView from './components/views/HomeView';
 import SystemLogsView from './components/views/SystemLogsView';
 import Viewport3D from './scene/Viewport3D';
 import LiveTelemetryPlot from './components/shared/LiveTelemetryPlot';
+import PlainEnglishStatusBanner from './components/shared/PlainEnglishStatusBanner';
 import DiagnosticsStrip from './components/DiagnosticsStrip';
 import ScenarioSelector from './components/ScenarioSelector';
 import BenchmarkTable from './components/BenchmarkTable';
@@ -20,7 +22,7 @@ import {
 } from './types/telemetry';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState('home');
   const [navCollapsed, setNavCollapsed] = useState(false);
   const [inspectorCollapsed, setInspectorCollapsed] = useState(false);
 
@@ -140,6 +142,7 @@ export default function App() {
   return (
     <div className="h-screen w-screen overflow-hidden bg-[var(--color-paper)] text-[var(--color-ink)] flex flex-col">
       <TopBar
+        onGoHome={() => setActiveTab('home')}
         dataSource={dataSource}
         onChangeDataSource={setDataSource}
         connectionStatus={snapshot.connectionStatus}
@@ -162,8 +165,26 @@ export default function App() {
         />
 
         <main className="flex-1 min-w-0 overflow-y-auto p-3 md:p-4 space-y-4">
+          {activeTab === 'home' && (
+            <HomeView
+              onLaunchStudio={() => setActiveTab('overview')}
+              onTryScenario={(scId) => {
+                handleSelectScenario(scId);
+                handleReset();
+                setActiveTab('overview');
+              }}
+              onOpenBenchmarks={() => setActiveTab('benchmarks')}
+              onOpenGuide={() => setIsGuideOpen(true)}
+            />
+          )}
+
           {activeTab === 'overview' && (
             <div className="space-y-4">
+              <PlainEnglishStatusBanner
+                snapshot={snapshot}
+                selectedScenario={selectedScenario}
+                activeMode={activeMode}
+              />
               <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
                 <div className="xl:col-span-8">
                   <Viewport3D
@@ -188,11 +209,16 @@ export default function App() {
 
           {activeTab === 'studio' && (
             <div className="space-y-3">
+              <PlainEnglishStatusBanner
+                snapshot={snapshot}
+                selectedScenario={selectedScenario}
+                activeMode={activeMode}
+              />
               <Viewport3D
                 store={storeRef.current}
                 snapshot={snapshot}
                 presentationMode={presentationMode}
-                heightClass="h-[calc(100vh-16.5rem)]"
+                heightClass="h-[calc(100vh-19rem)]"
               />
               <LiveTelemetryPlot snapshot={snapshot} />
             </div>
@@ -232,14 +258,16 @@ export default function App() {
           )}
         </main>
 
-        <InspectorPanel
-          snapshot={snapshot}
-          presentationMode={presentationMode}
-          selectedScenario={selectedScenario}
-          activeMode={activeMode}
-          collapsed={inspectorCollapsed}
-          onToggleCollapse={() => setInspectorCollapsed((v) => !v)}
-        />
+        {activeTab !== 'home' && (
+          <InspectorPanel
+            snapshot={snapshot}
+            presentationMode={presentationMode}
+            selectedScenario={selectedScenario}
+            activeMode={activeMode}
+            collapsed={inspectorCollapsed}
+            onToggleCollapse={() => setInspectorCollapsed((v) => !v)}
+          />
+        )}
       </div>
 
       <ProjectGuideModal isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} />

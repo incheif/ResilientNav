@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Home,
   LayoutGrid,
   Box,
   Sliders,
@@ -11,6 +12,7 @@ import {
 } from 'lucide-react';
 
 export const NAV_ITEMS = [
+  { id: 'home', label: 'Home', icon: Home },
   { id: 'overview', label: 'Overview', icon: LayoutGrid },
   { id: 'studio', label: 'Simulation Studio', icon: Box },
   { id: 'faults', label: 'Fault Lab', icon: Sliders },
