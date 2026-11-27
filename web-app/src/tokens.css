@@ -1,15 +1,15 @@
 /* Hallmark · tokens.css · theme: Cobalt/Terminal · genre: technical */
 :root {
-  /* Surfaces & Paper (OKLCH) */
-  --color-paper: oklch(0.14 0.02 250);
-  --color-paper-1: oklch(0.18 0.025 250);
-  --color-paper-2: oklch(0.22 0.03 250);
-  --color-paper-3: oklch(0.28 0.035 250);
+  /* Surfaces & Paper (Neutral Industrial Graphite / Charcoal) */
+  --color-paper: #0e1015;
+  --color-paper-1: #14171f;
+  --color-paper-2: #1b1f29;
+  --color-paper-3: #242936;
 
   /* Borders & Rules */
-  --color-rule: oklch(0.26 0.03 250);
-  --color-rule-subtle: oklch(0.20 0.02 250);
-  --color-rule-focus: oklch(0.68 0.16 230);
+  --color-rule: #282d3a;
+  --color-rule-subtle: #1e222d;
+  --color-rule-focus: #38bdf8;
 
   /* Typography / Inks */
   --color-ink: oklch(0.96 0.01 240);
@@ -17,17 +17,23 @@
   --color-ink-muted: oklch(0.55 0.03 245);
 
   /* Accents */
-  --color-accent: oklch(0.70 0.16 220);       /* Cyan / Telemetry blue */
+  --color-accent: oklch(0.70 0.16 220);
+  /* Cyan / Telemetry blue */
   --color-accent-dim: oklch(0.35 0.09 220);
   --color-accent-glow: oklch(0.70 0.16 220 / 0.15);
 
   /* Sensor Statuses */
-  --color-healthy: oklch(0.72 0.17 155);     /* Phosphor emerald */
-  --color-degraded: oklch(0.75 0.16 75);     /* Warning amber */
-  --color-unreliable: oklch(0.68 0.18 45);   /* Caution orange */
-  --color-failed: oklch(0.62 0.22 25);       /* Critical coral/red */
+  --color-healthy: oklch(0.72 0.17 155);
+  /* Phosphor emerald */
+  --color-degraded: oklch(0.75 0.16 75);
+  /* Warning amber */
+  --color-unreliable: oklch(0.68 0.18 45);
+  /* Caution orange */
+  --color-failed: oklch(0.62 0.22 25);
+  /* Critical coral/red */
 
   /* Fonts */
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-display: 'Space Grotesk', -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 

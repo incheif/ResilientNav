@@ -1,0 +1,31 @@
+scenario,name,mode,rmse,max_error,yaw_rmse,path_length,success_rate,completion_time
+E0_healthy,All sensors healthy,conventional,0.0394,0.088,0.0149,12.65,100.0,32.7
+E0_healthy,All sensors healthy,adaptive,0.0394,0.088,0.0149,12.65,100.0,32.2
+E0_healthy,All sensors healthy,exclusion,0.0394,0.088,0.0149,12.65,100.0,32.2
+E1_lidar_noise,LiDAR Gaussian noise,conventional,0.0656,0.1549,0.0149,16.18,100.0,33.2
+E1_lidar_noise,LiDAR Gaussian noise,adaptive,0.0403,0.0823,0.0149,12.73,100.0,32.2
+E1_lidar_noise,LiDAR Gaussian noise,exclusion,0.044,0.0996,0.0149,13.12,100.0,32.2
+E2_lidar_dropout,LiDAR packet dropouts,conventional,0.094,0.2121,0.0149,20.96,100.0,33.7
+E2_lidar_dropout,LiDAR packet dropouts,adaptive,0.0422,0.0925,0.0149,12.93,100.0,32.2
+E2_lidar_dropout,LiDAR packet dropouts,exclusion,0.0512,0.1213,0.0149,14.02,100.0,32.3
+E3_imu_bias,IMU angular velocity bias,conventional,0.0394,0.088,2.0468,12.65,100.0,32.7
+E3_imu_bias,IMU angular velocity bias,adaptive,0.0394,0.088,0.3131,12.65,100.0,32.2
+E3_imu_bias,IMU angular velocity bias,exclusion,0.0394,0.088,0.7828,12.65,100.0,32.2
+E4_imu_drift,IMU accumulating drift,conventional,0.0394,0.088,0.3478,12.65,100.0,32.7
+E4_imu_drift,IMU accumulating drift,adaptive,0.0394,0.088,0.0438,12.65,100.0,32.2
+E4_imu_drift,IMU accumulating drift,exclusion,0.0394,0.088,0.1049,12.65,100.0,32.2
+E5_wheel_slip,Odometry wheel slip,conventional,0.1773,0.361,0.0149,12.65,100.0,34.9
+E5_wheel_slip,Odometry wheel slip,adaptive,0.049,0.1342,0.0149,12.65,100.0,32.3
+E5_wheel_slip,Odometry wheel slip,exclusion,0.0709,0.1803,0.0149,12.65,100.0,32.5
+E6_odom_drift,Odometry accumulating drift,conventional,0.0429,0.1159,0.0149,12.65,100.0,32.9
+E6_odom_drift,Odometry accumulating drift,adaptive,0.0394,0.0925,0.0149,12.65,100.0,32.2
+E6_odom_drift,Odometry accumulating drift,exclusion,0.0396,0.0972,0.0149,12.65,100.0,32.2
+E7_temporary_loss,Temporary sensor blackout,conventional,0.2204,0.4454,0.0149,44.18,100.0,35.6
+E7_temporary_loss,Temporary sensor blackout,adaptive,0.0573,0.1361,0.0149,14.88,100.0,32.3
+E7_temporary_loss,Temporary sensor blackout,exclusion,0.094,0.2121,0.0149,20.96,100.0,32.5
+E8_multi_fault,Multiple simultaneous failures,conventional,0.1479,0.3301,1.7401,17.66,100.0,34.6
+E8_multi_fault,Multiple simultaneous failures,adaptive,0.0458,0.1125,0.2088,12.79,100.0,32.3
+E8_multi_fault,Multiple simultaneous failures,exclusion,0.0629,0.1387,0.5218,13.36,100.0,32.3
+E9_recovery,Sensor recovery cycle,conventional,0.1143,0.2507,0.1741,24.54,100.0,34.0
+E9_recovery,Sensor recovery cycle,adaptive,0.044,0.0996,0.0252,13.12,100.0,32.2
+E9_recovery,Sensor recovery cycle,exclusion,0.0573,0.1361,0.0537,14.88,100.0,32.3
