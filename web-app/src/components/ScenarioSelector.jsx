@@ -94,7 +94,7 @@ export default function ScenarioSelector({
   const currentSc = SCENARIOS.find(s => s.id === selectedScenario) || SCENARIOS[0];
 
   return (
-    <div className="bg-[var(--color-paper-1)] rounded-xl border border-[var(--color-rule)] p-5 shadow-2xl space-y-4 font-mono">
+    <div className="bg-[var(--color-paper-1)] rounded border border-[var(--color-rule)] p-4 space-y-3.5">
       
       {/* Title */}
       <div className="flex items-center justify-between pb-3 border-b border-[var(--color-rule-subtle)]">

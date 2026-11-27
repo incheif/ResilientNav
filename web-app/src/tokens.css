@@ -1,36 +1,31 @@
-/* Hallmark · tokens.css · theme: Cobalt/Terminal · genre: technical */
+/* ResilientNav Design Tokens — Neutral Obsidian / Graphite Industrial Workstation */
 :root {
-  /* Surfaces & Paper (Neutral Industrial Graphite / Charcoal) */
-  --color-paper: #0e1015;
-  --color-paper-1: #14171f;
-  --color-paper-2: #1b1f29;
-  --color-paper-3: #242936;
+  /* Surfaces (True Neutral Graphite, zero blue tint) */
+  --color-paper: #090a0d;
+  --color-paper-1: #101216;
+  --color-paper-2: #161920;
+  --color-paper-3: #1e222b;
 
-  /* Borders & Rules */
-  --color-rule: #282d3a;
-  --color-rule-subtle: #1e222d;
+  /* Hairline Borders */
+  --color-rule: #232834;
+  --color-rule-subtle: #191d26;
   --color-rule-focus: #38bdf8;
 
   /* Typography / Inks */
-  --color-ink: oklch(0.96 0.01 240);
-  --color-ink-dim: oklch(0.78 0.02 245);
-  --color-ink-muted: oklch(0.55 0.03 245);
+  --color-ink: #e8ecf4;
+  --color-ink-dim: #9ba3b2;
+  --color-ink-muted: #626b7a;
 
-  /* Accents */
-  --color-accent: oklch(0.70 0.16 220);
-  /* Cyan / Telemetry blue */
-  --color-accent-dim: oklch(0.35 0.09 220);
-  --color-accent-glow: oklch(0.70 0.16 220 / 0.15);
+  /* Restrained Accent */
+  --color-accent: #38bdf8;
+  --color-accent-dim: #0c4a6e;
+  --color-accent-glow: rgba(56, 189, 248, 0.12);
 
-  /* Sensor Statuses */
-  --color-healthy: oklch(0.72 0.17 155);
-  /* Phosphor emerald */
-  --color-degraded: oklch(0.75 0.16 75);
-  /* Warning amber */
-  --color-unreliable: oklch(0.68 0.18 45);
-  /* Caution orange */
-  --color-failed: oklch(0.62 0.22 25);
-  /* Critical coral/red */
+  /* Semantic Statuses */
+  --color-healthy: #22c55e;
+  --color-degraded: #f59e0b;
+  --color-unreliable: #f97316;
+  --color-failed: #ef4444;
 
   /* Fonts */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -45,18 +40,15 @@
   --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
-  --space-10: 40px;
-  --space-12: 48px;
 
-  /* Radii */
-  --radius-xs: 3px;
-  --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  /* Crisp Radii */
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
 
-  /* Durations & Easings */
-  --dur-fast: 120ms;
-  --dur-normal: 200ms;
+  /* Motion */
+  --dur-fast: 140ms;
+  --dur-normal: 220ms;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }

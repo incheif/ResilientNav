@@ -75,18 +75,30 @@ export function createRobotModelLayer() {
   rosToThreePosition(0, 0, 0.06, imuMesh.position);
   baseLink.add(imuMesh);
 
-  // Ground footprint ring + forward heading chevron (Foxglove-style operational clarity)
+  // Ground footprint ring + animated covariance pulse halo
   const footprintRingGeo = new THREE.RingGeometry(0.24, 0.265, 36);
   footprintRingGeo.rotateX(-Math.PI / 2);
   const footprintRingMat = new THREE.MeshBasicMaterial({
-    color: 0x06b6d4,
+    color: 0x38bdf8,
     transparent: true,
-    opacity: 0.75,
+    opacity: 0.85,
     side: THREE.DoubleSide,
   });
   const footprintRing = new THREE.Mesh(footprintRingGeo, footprintRingMat);
   footprintRing.position.y = 0.004;
   root.add(footprintRing);
+
+  const haloGeo = new THREE.RingGeometry(0.29, 0.315, 36);
+  haloGeo.rotateX(-Math.PI / 2);
+  const haloMat = new THREE.MeshBasicMaterial({
+    color: 0xf59e0b,
+    transparent: true,
+    opacity: 0.0,
+    side: THREE.DoubleSide,
+  });
+  const haloRing = new THREE.Mesh(haloGeo, haloMat);
+  haloRing.position.y = 0.003;
+  root.add(haloRing);
 
   const arrowGeo = new THREE.ConeGeometry(0.04, 0.09, 12);
   arrowGeo.rotateZ(-Math.PI / 2); // point along +X
@@ -96,6 +108,7 @@ export function createRobotModelLayer() {
   root.add(headingArrow);
 
   let wheelAngle = 0;
+  let pulsePhase = 0;
 
   return {
     group: root,
@@ -111,12 +124,28 @@ export function createRobotModelLayer() {
 
       // Color wheels amber if odometry is degraded
       const odomStatus = snapshot.health?.odom?.status;
-      const wheelColor =
-        odomStatus === 'DEGRADED' || odomStatus === 'UNRELIABLE' || odomStatus === 'FAILED'
-          ? 0xf59e0b
-          : 0x1e293b;
+      const isDegraded =
+        odomStatus === 'DEGRADED' || odomStatus === 'UNRELIABLE' || odomStatus === 'FAILED';
+      const wheelColor = isDegraded ? 0xf59e0b : 0x1e293b;
       leftWheelMat.color.setHex(wheelColor);
       rightWheelMat.color.setHex(wheelColor);
+
+      // Animate covariance adaptation halo when any sensor is degraded
+      const minHealth = Math.min(
+        snapshot.health?.lidar?.score ?? 1,
+        snapshot.health?.imu?.score ?? 1,
+        snapshot.health?.odom?.score ?? 1
+      );
+      if (minHealth < 0.85) {
+        pulsePhase += dt * 3.5;
+        const s = 1.0 + 0.35 * (1.0 - minHealth) * (0.5 + 0.5 * Math.sin(pulsePhase));
+        haloRing.scale.set(s, 1, s);
+        haloMat.opacity = 0.45 * (1.0 - minHealth);
+        footprintRingMat.color.setHex(0xf59e0b);
+      } else {
+        haloMat.opacity = 0.0;
+        footprintRingMat.color.setHex(0x38bdf8);
+      }
     },
     dispose() {
       root.traverse((obj) => {

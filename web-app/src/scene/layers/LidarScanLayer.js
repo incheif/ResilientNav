@@ -5,29 +5,63 @@ import { projectLaserScanToBuffer, rosToThreePosition, rosYawToThreeY } from '..
 const MAX_SCAN_POINTS = 720;
 
 /**
- * Pre-allocated BufferGeometry LiDAR point cloud layer.
+ * Pre-allocated BufferGeometry LiDAR point cloud + translucent ray fan layer.
  * Zero per-frame allocations; updates attributes.position in place.
  */
 export function createLidarScanLayer() {
   const group = new THREE.Group();
   group.name = 'LidarScanLayer';
 
+  // Hit points
   const positions = new Float32Array(MAX_SCAN_POINTS * 3);
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
   geometry.setDrawRange(0, 0);
 
   const material = new THREE.PointsMaterial({
-    color: 0x22d3ee,
-    size: 0.06,
+    color: 0x38bdf8,
+    size: 0.065,
     sizeAttenuation: true,
     transparent: true,
-    opacity: 0.9,
+    opacity: 0.95,
   });
 
   const points = new THREE.Points(geometry, material);
   points.frustumCulled = false;
   group.add(points);
+
+  // Laser ray fan (origin -> hit point pairs)
+  const rayPositions = new Float32Array(MAX_SCAN_POINTS * 2 * 3);
+  const rayGeo = new THREE.BufferGeometry();
+  rayGeo.setAttribute('position', new THREE.BufferAttribute(rayPositions, 3));
+  rayGeo.setDrawRange(0, 0);
+
+  const rayMat = new THREE.LineBasicMaterial({
+    color: 0x38bdf8,
+    transparent: true,
+    opacity: 0.16,
+    depthWrite: false,
+  });
+
+  const rays = new THREE.LineSegments(rayGeo, rayMat);
+  rays.frustumCulled = false;
+  group.add(rays);
+
+  const syncRaysFromPoints = (validCount) => {
+    // Laser sensor origin relative to base_footprint: (0.05, 0, 0.17) -> Three.js (0.05, 0.17, 0)
+    for (let i = 0; i < validCount; i++) {
+      const pIdx = i * 3;
+      const rIdx = i * 6;
+      rayPositions[rIdx] = 0.05;
+      rayPositions[rIdx + 1] = 0.17;
+      rayPositions[rIdx + 2] = 0;
+      rayPositions[rIdx + 3] = positions[pIdx];
+      rayPositions[rIdx + 4] = positions[pIdx + 1];
+      rayPositions[rIdx + 5] = positions[pIdx + 2];
+    }
+    rayGeo.attributes.position.needsUpdate = true;
+    rayGeo.setDrawRange(0, validCount * 2);
+  };
 
   return {
     group,
@@ -36,15 +70,16 @@ export function createLidarScanLayer() {
       rosToThreePosition(x, y, 0, group.position);
       group.rotation.y = rosYawToThreeY(heading);
 
-      // Tint scan points amber if LiDAR health is degraded
+      // Tint scan points & rays by LiDAR health
       const lidarStatus = snapshot.health?.lidar?.status;
-      if (lidarStatus === 'FAILED' || lidarStatus === 'UNAVAILABLE') {
-        material.color.setHex(0xef4444);
-      } else if (lidarStatus === 'DEGRADED' || lidarStatus === 'UNRELIABLE') {
-        material.color.setHex(0xf59e0b);
-      } else {
-        material.color.setHex(0x22d3ee);
-      }
+      const colorHex =
+        lidarStatus === 'FAILED' || lidarStatus === 'UNAVAILABLE'
+          ? 0xef4444
+          : lidarStatus === 'DEGRADED' || lidarStatus === 'UNRELIABLE'
+          ? 0xf59e0b
+          : 0x38bdf8;
+      material.color.setHex(colorHex);
+      rayMat.color.setHex(colorHex);
 
       // Live ROS LaserScan if present
       if (snapshot.scan && snapshot.scan.ranges) {
@@ -60,6 +95,7 @@ export function createLidarScanLayer() {
         );
         geometry.attributes.position.needsUpdate = true;
         geometry.setDrawRange(0, count);
+        syncRaysFromPoints(count);
         return;
       }
 
@@ -68,9 +104,10 @@ export function createLidarScanLayer() {
         const hz = snapshot.health?.lidar?.hz ?? 10;
         if (hz <= 0.1) {
           geometry.setDrawRange(0, 0);
+          rayGeo.setDrawRange(0, 0);
           return;
         }
-        const beams = 90;
+        const beams = 72;
         const score = snapshot.health?.lidar?.score ?? 1.0;
         const dropoutRatio = Math.max(0, 1 - score);
         let valid = 0;
@@ -78,26 +115,30 @@ export function createLidarScanLayer() {
         for (let i = 0; i < beams; i++) {
           if (Math.random() < dropoutRatio * 0.7) continue;
           const angle = (i / beams) * Math.PI * 2;
-          let r = 2.6 + Math.sin(angle * 3.0 + heading) * 0.65;
+          let r = 2.4 + Math.sin(angle * 3.0 + heading) * 0.6;
           if (score < 0.85) {
-            r += (Math.random() - 0.5) * (1.0 - score) * 0.9;
+            r += (Math.random() - 0.5) * (1.0 - score) * 0.85;
           }
           const idx = valid * 3;
-          positions[idx] = Math.cos(angle) * r;
+          positions[idx] = 0.05 + Math.cos(angle) * r;
           positions[idx + 1] = 0.17;
           positions[idx + 2] = -Math.sin(angle) * r;
           valid++;
         }
         geometry.attributes.position.needsUpdate = true;
         geometry.setDrawRange(0, valid);
+        syncRaysFromPoints(valid);
         return;
       }
 
       geometry.setDrawRange(0, 0);
+      rayGeo.setDrawRange(0, 0);
     },
     dispose() {
       geometry.dispose();
       material.dispose();
+      rayGeo.dispose();
+      rayMat.dispose();
     },
   };
 }

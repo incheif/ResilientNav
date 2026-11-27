@@ -14,15 +14,17 @@ export class SceneManager {
     this.cameraMode = 'orbit';
     this._rafId = null;
     this._lastTime = performance.now();
+    this._camTransition = null;
 
     const width = container.clientWidth || 640;
     const height = container.clientHeight || 480;
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(0x0a0c10);
+    this.scene.background = new THREE.Color(0x090a0d);
+    this.scene.fog = new THREE.FogExp2(0x090a0d, 0.028);
 
-    this.camera = new THREE.PerspectiveCamera(48, width / height, 0.05, 100);
-    this.camera.position.set(5.2, 4.8, 5.2);
+    this.camera = new THREE.PerspectiveCamera(46, width / height, 0.05, 100);
+    this.camera.position.set(5.4, 4.8, 5.4);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -67,13 +69,18 @@ export class SceneManager {
   setCameraMode(mode) {
     this.cameraMode = mode;
     if (mode === 'orbit') {
-      this.controls.target.set(0, 0, 0);
-      this.camera.position.set(5.2, 4.8, 5.2);
+      this._camTransition = {
+        pos: new THREE.Vector3(5.4, 4.8, 5.4),
+        target: new THREE.Vector3(0, 0, 0),
+      };
     } else if (mode === 'top') {
-      this.controls.target.set(0, 0, 0);
-      this.camera.position.set(0, 11.5, 0.01);
+      this._camTransition = {
+        pos: new THREE.Vector3(0, 11.5, 0.01),
+        target: new THREE.Vector3(0, 0, 0),
+      };
+    } else {
+      this._camTransition = null;
     }
-    this.controls.update();
   }
 
   setLayerVisibility(visibility) {
@@ -112,7 +119,13 @@ export class SceneManager {
     this.layers.occupancyGrid.update(snapshot);
     this.layers.tfFrames.update(snapshot);
 
-    if (this.cameraMode === 'follow') {
+    if (this._camTransition) {
+      this.camera.position.lerp(this._camTransition.pos, 0.12);
+      this.controls.target.lerp(this._camTransition.target, 0.12);
+      if (this.camera.position.distanceTo(this._camTransition.pos) < 0.05) {
+        this._camTransition = null;
+      }
+    } else if (this.cameraMode === 'follow') {
       this.controls.target.lerp(this.layers.robot.group.position, 0.12);
     }
 

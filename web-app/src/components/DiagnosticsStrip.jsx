@@ -67,7 +67,7 @@ export default function DiagnosticsStrip({ health, activeMode }) {
   ];
 
   return (
-    <div className="bg-[var(--color-paper-1)] rounded-xl border border-[var(--color-rule)] p-5 shadow-2xl space-y-4 font-mono">
+    <div className="bg-[var(--color-paper-1)] rounded border border-[var(--color-rule)] p-4 space-y-3">
       
       {/* Header */}
       <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--color-rule-subtle)]">

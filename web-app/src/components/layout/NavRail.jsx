@@ -37,13 +37,16 @@ export default function NavRail({ activeTab, onSelectTab, collapsed, onToggleCol
               key={item.id}
               onClick={() => onSelectTab(item.id)}
               title={collapsed ? item.label : undefined}
-              className={`w-full flex items-center gap-2.5 px-2.5 py-2 rounded text-xs font-medium transition-colors ${
+              className={`relative w-full flex items-center gap-2.5 px-2.5 py-2 rounded-sm text-xs font-medium transition-colors ${
                 isActive
-                  ? 'bg-cyan-500/15 text-cyan-300 border border-cyan-500/30'
-                  : 'text-slate-400 hover:text-slate-200 hover:bg-[var(--color-paper-2)] border border-transparent'
+                  ? 'bg-[var(--color-paper-2)] text-white'
+                  : 'text-[var(--color-ink-dim)] hover:text-white hover:bg-[var(--color-paper-2)]/60'
               }`}
             >
-              <Icon className="w-4 h-4 shrink-0" />
+              {isActive && (
+                <span className="absolute left-0 top-1.5 bottom-1.5 w-0.5 bg-[var(--color-accent)] rounded-r" />
+              )}
+              <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-[var(--color-accent)]' : ''}`} />
               {!collapsed && <span className="truncate">{item.label}</span>}
             </button>
           );

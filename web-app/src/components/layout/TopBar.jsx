@@ -63,7 +63,7 @@ export default function TopBar({
     CONNECTION_BADGES[CONNECTION_STATUS.DISCONNECTED];
 
   return (
-    <header className="h-12 border-b border-[var(--color-rule)] bg-[var(--color-paper-1)] px-3 flex items-center justify-between gap-3 shrink-0 select-none">
+    <header className="h-11 border-b border-[var(--color-rule)] bg-[var(--color-paper-1)] px-3 flex items-center justify-between gap-3 shrink-0 select-none">
       {/* Left: Identity + Data Source Mode */}
       <div className="flex items-center gap-3 min-w-0">
         <button
