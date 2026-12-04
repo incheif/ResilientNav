@@ -23,8 +23,8 @@ import {
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('home');
-  const [navCollapsed, setNavCollapsed] = useState(false);
-  const [inspectorCollapsed, setInspectorCollapsed] = useState(false);
+  const [navCollapsed, setNavCollapsed] = useState(true);
+  const [inspectorCollapsed, setInspectorCollapsed] = useState(true);
 
   const [dataSource, setDataSource] = useState(DATA_SOURCE_MODES.DEMO);
   const [rosUrl, setRosUrl] = useState('ws://localhost:9090');
@@ -170,34 +170,33 @@ export default function App() {
               store={storeRef.current}
               snapshot={snapshot}
               presentationMode={presentationMode}
-              onLaunchStudio={() => setActiveTab('overview')}
+              onLaunchStudio={() => setActiveTab('studio')}
               onTryScenario={(scId) => {
                 handleSelectScenario(scId);
                 handleReset();
-                setActiveTab('overview');
+                setActiveTab('studio');
               }}
               onOpenBenchmarks={() => setActiveTab('benchmarks')}
-              onOpenGuide={() => setIsGuideOpen(true)}
             />
           )}
 
-          {activeTab === 'overview' && (
-            <div className="space-y-4">
+          {activeTab === 'studio' && (
+            <div className="max-w-6xl mx-auto space-y-6 pb-10">
+              <Viewport3D
+                store={storeRef.current}
+                snapshot={snapshot}
+                presentationMode={presentationMode}
+                heightClass="h-[520px]"
+              />
+
               <PlainEnglishStatusBanner
                 snapshot={snapshot}
                 selectedScenario={selectedScenario}
                 activeMode={activeMode}
               />
-              <div className="grid grid-cols-1 xl:grid-cols-12 gap-4">
-                <div className="xl:col-span-8">
-                  <Viewport3D
-                    store={storeRef.current}
-                    snapshot={snapshot}
-                    presentationMode={presentationMode}
-                    heightClass="h-[460px]"
-                  />
-                </div>
-                <div className="xl:col-span-4">
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+                <div className="lg:col-span-5">
                   <ScenarioSelector
                     selectedScenario={selectedScenario}
                     onSelectScenario={handleSelectScenario}
@@ -205,25 +204,11 @@ export default function App() {
                     onChangeFault={handleChangeFault}
                   />
                 </div>
+                <div className="lg:col-span-7 space-y-4">
+                  <DiagnosticsStrip health={normalizedHealthForStrip} activeMode={activeMode} />
+                  <LiveTelemetryPlot snapshot={snapshot} />
+                </div>
               </div>
-              <DiagnosticsStrip health={normalizedHealthForStrip} activeMode={activeMode} />
-            </div>
-          )}
-
-          {activeTab === 'studio' && (
-            <div className="space-y-3">
-              <PlainEnglishStatusBanner
-                snapshot={snapshot}
-                selectedScenario={selectedScenario}
-                activeMode={activeMode}
-              />
-              <Viewport3D
-                store={storeRef.current}
-                snapshot={snapshot}
-                presentationMode={presentationMode}
-                heightClass="h-[calc(100vh-19rem)]"
-              />
-              <LiveTelemetryPlot snapshot={snapshot} />
             </div>
           )}
 
