@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { DATA_SOURCE_MODES } from '../../types/telemetry';
 import { projectLaserScanToBuffer, rosToThreePosition, rosYawToThreeY } from '../../utils/coordinateTransform';
+import { castDemoLidarRay } from '../../utils/demoRaycast';
 
 const MAX_SCAN_POINTS = 720;
 
@@ -107,22 +108,25 @@ export function createLidarScanLayer() {
           rayGeo.setDrawRange(0, 0);
           return;
         }
-        const beams = 72;
+        const beams = 90;
         const score = snapshot.health?.lidar?.score ?? 1.0;
         const dropoutRatio = Math.max(0, 1 - score);
+        // World-space laser_frame origin (0.05m forward of base_footprint)
+        const sx = x + 0.05 * Math.cos(heading);
+        const sy = y + 0.05 * Math.sin(heading);
         let valid = 0;
 
         for (let i = 0; i < beams; i++) {
           if (Math.random() < dropoutRatio * 0.7) continue;
-          const angle = (i / beams) * Math.PI * 2;
-          let r = 2.4 + Math.sin(angle * 3.0 + heading) * 0.6;
+          const localAngle = (i / beams) * Math.PI * 2;
+          let r = castDemoLidarRay(sx, sy, heading + localAngle, 0.15, 12.0);
           if (score < 0.85) {
-            r += (Math.random() - 0.5) * (1.0 - score) * 0.85;
+            r = Math.max(0.15, r + (Math.random() - 0.5) * (1.0 - score) * 0.6);
           }
           const idx = valid * 3;
-          positions[idx] = 0.05 + Math.cos(angle) * r;
+          positions[idx] = 0.05 + Math.cos(localAngle) * r;
           positions[idx + 1] = 0.17;
-          positions[idx + 2] = -Math.sin(angle) * r;
+          positions[idx + 2] = -Math.sin(localAngle) * r;
           valid++;
         }
         geometry.attributes.position.needsUpdate = true;
