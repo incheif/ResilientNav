@@ -4,7 +4,6 @@ import {
   Box,
   Sliders,
   BarChart3,
-  Terminal,
   PanelLeftClose,
   PanelLeftOpen,
 } from 'lucide-react';
@@ -14,7 +13,6 @@ export const NAV_ITEMS = [
   { id: 'studio', label: '3D Studio', icon: Box },
   { id: 'faults', label: 'Fault Lab', icon: Sliders },
   { id: 'benchmarks', label: 'Benchmarks', icon: BarChart3 },
-  { id: 'logs', label: 'System', icon: Terminal },
 ];
 
 export default function NavRail({ activeTab, onSelectTab, collapsed, onToggleCollapse }) {
@@ -35,8 +33,8 @@ export default function NavRail({ activeTab, onSelectTab, collapsed, onToggleCol
               title={collapsed ? item.label : undefined}
               className={`relative w-full flex items-center gap-2.5 px-2.5 py-2 rounded-sm text-xs font-medium transition-colors ${
                 isActive
-                  ? 'bg-[var(--color-paper-2)] text-white'
-                  : 'text-[var(--color-ink-dim)] hover:text-white hover:bg-[var(--color-paper-2)]/60'
+                  ? 'bg-[var(--color-paper-2)] text-[var(--color-ink)]'
+                  : 'text-[var(--color-ink-dim)] hover:text-[var(--color-ink)] hover:bg-[var(--color-paper-2)]/60'
               }`}
             >
               {isActive && (
@@ -52,7 +50,7 @@ export default function NavRail({ activeTab, onSelectTab, collapsed, onToggleCol
       <div className="p-1.5 border-t border-[var(--color-rule-subtle)]">
         <button
           onClick={onToggleCollapse}
-          className="w-full flex items-center justify-center gap-2 px-2 py-1.5 rounded-sm text-[11px] text-[var(--color-ink-muted)] hover:text-white hover:bg-[var(--color-paper-2)]"
+          className="w-full flex items-center justify-center gap-2 px-2 py-1.5 rounded-sm text-[11px] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)] hover:bg-[var(--color-paper-2)]"
           title={collapsed ? 'Expand menu' : 'Collapse menu'}
         >
           {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}

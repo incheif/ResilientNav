@@ -79,24 +79,24 @@ export default function BenchmarkTable({ selectedScenario, onSelectScenario }) {
   }, []);
 
   return (
-    <div className="bg-[var(--color-paper-1)] rounded-lg border border-[var(--color-rule)] p-4 space-y-4">
+    <div className="bg-white rounded-lg border border-slate-200 p-4 space-y-4">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--color-rule-subtle)]">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
         <div className="flex items-center gap-2.5">
-          <div className="p-1.5 rounded bg-[var(--color-paper-2)] border border-[var(--color-rule)] text-cyan-400">
+          <div className="p-1.5 rounded bg-slate-100 border border-slate-200 text-sky-700">
             <Table className="w-4 h-4" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="font-display font-bold text-sm text-white">
+              <h3 className="font-display font-bold text-sm text-slate-900">
                 Empirical Benchmark Matrix (30 Gazebo Trials)
               </h3>
-              <span className="text-[11px] px-2 py-0.5 rounded font-mono bg-emerald-950/60 text-emerald-300 border border-emerald-800/60 flex items-center gap-1">
+              <span className="text-[11px] px-2 py-0.5 rounded font-mono bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1">
                 <CheckCircle className="w-3 h-3" />
                 CSV Loaded
               </span>
             </div>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-500">
               Conventional EKF vs. Adaptive ResilientNav vs. Hard Exclusion
             </p>
           </div>
@@ -106,48 +106,48 @@ export default function BenchmarkTable({ selectedScenario, onSelectScenario }) {
           onClick={() => setShowMetricGuide(!showMetricGuide)}
           className="btn-workbench text-xs py-1 px-2.5"
         >
-          <HelpCircle className="w-3.5 h-3.5 text-cyan-400" />
+          <HelpCircle className="w-3.5 h-3.5 text-sky-700" />
           <span>{showMetricGuide ? 'Hide Guide' : 'Explain Metrics'}</span>
         </button>
       </div>
 
       {showMetricGuide && (
-        <div className="p-3 rounded bg-[var(--color-paper-2)] border border-[var(--color-rule)] text-xs text-slate-300 grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div className="p-3 rounded bg-slate-50 border border-slate-200 text-xs text-slate-600 grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
-            <strong className="text-white block mb-1">ATE RMSE (m)</strong>
-            <span className="text-slate-400">Euclidean root-mean-square trajectory error vs ground truth. Lower is better.</span>
+            <strong className="text-slate-900 block mb-1">ATE RMSE (m)</strong>
+            <span className="text-slate-600">Euclidean root-mean-square trajectory error vs ground truth. Lower is better.</span>
           </div>
           <div>
-            <strong className="text-white block mb-1">Yaw RMSE (rad)</strong>
-            <span className="text-slate-400">Heading error over the trial; highlights IMU bias/drift rejection.</span>
+            <strong className="text-slate-900 block mb-1">Yaw RMSE (rad)</strong>
+            <span className="text-slate-600">Heading error over the trial; highlights IMU bias/drift rejection.</span>
           </div>
           <div>
-            <strong className="text-emerald-400 block mb-1">Accuracy Win (%)</strong>
-            <span className="text-slate-400 font-mono">((Conv - Adapt) / Conv) * 100</span>
+            <strong className="text-emerald-700 block mb-1">Accuracy Win (%)</strong>
+            <span className="text-slate-600 font-mono">((Conv - Adapt) / Conv) * 100</span>
           </div>
         </div>
       )}
 
       {loadError ? (
-        <div className="p-3 rounded bg-red-950/30 border border-red-800/60 text-xs text-red-300 font-mono">
+        <div className="p-3 rounded bg-red-50 border border-red-200 text-xs text-red-700 font-mono">
           Failed to load /data/experiment_results.csv: {loadError}
         </div>
       ) : (
-        <div className="overflow-x-auto rounded border border-[var(--color-rule)]">
+        <div className="overflow-x-auto rounded border border-slate-200">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-[var(--color-rule)] text-slate-400 uppercase tracking-wider bg-[var(--color-paper-2)] text-[11px]">
+              <tr className="border-b border-slate-200 text-slate-600 uppercase tracking-wider bg-slate-50 text-[11px]">
                 <th className="py-2.5 px-3 font-semibold">ID</th>
                 <th className="py-2.5 px-3 font-semibold">Scenario</th>
-                <th className="py-2.5 px-3 text-right font-semibold text-red-400">Conv. RMSE</th>
-                <th className="py-2.5 px-3 text-right font-semibold text-cyan-300">Adapt. RMSE</th>
+                <th className="py-2.5 px-3 text-right font-semibold text-red-600">Conv. RMSE</th>
+                <th className="py-2.5 px-3 text-right font-semibold text-sky-700">Adapt. RMSE</th>
                 <th className="py-2.5 px-3 text-right font-semibold">Excl. RMSE</th>
                 <th className="py-2.5 px-3 text-right font-semibold">Yaw RMSE (C/A)</th>
-                <th className="py-2.5 px-3 text-right font-semibold text-emerald-400">Win</th>
+                <th className="py-2.5 px-3 text-right font-semibold text-emerald-700">Win</th>
                 <th className="py-2.5 px-3 text-right font-semibold">Time (s)</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[var(--color-rule-subtle)]">
+            <tbody className="divide-y divide-slate-100">
               {rows.map((row) => {
                 const isSelected = selectedScenario === row.id;
                 return (
@@ -156,20 +156,20 @@ export default function BenchmarkTable({ selectedScenario, onSelectScenario }) {
                     onClick={() => row.id !== 'E6' && onSelectScenario(row.id)}
                     className={`cursor-pointer transition-colors ${
                       isSelected
-                        ? 'bg-cyan-950/50 text-white'
-                        : 'hover:bg-[var(--color-paper-2)]/60 text-slate-300'
+                        ? 'bg-sky-50 text-slate-900'
+                        : 'hover:bg-slate-50 text-slate-700'
                     }`}
                   >
-                    <td className="py-2 px-3 font-mono font-bold text-cyan-400">{row.id}</td>
-                    <td className="py-2 px-3 font-medium text-slate-100">{row.name.split(': ')[1]}</td>
-                    <td className="py-2 px-3 text-right font-mono text-red-400">{row.conv.toFixed(4)}</td>
-                    <td className="py-2 px-3 text-right font-mono font-bold text-cyan-300">{row.adapt.toFixed(4)}</td>
-                    <td className="py-2 px-3 text-right font-mono text-slate-400">{row.excl.toFixed(4)}</td>
-                    <td className="py-2 px-3 text-right font-mono text-slate-400">
+                    <td className="py-2 px-3 font-mono font-bold text-sky-700">{row.id}</td>
+                    <td className="py-2 px-3 font-medium text-slate-900">{row.name.split(': ')[1]}</td>
+                    <td className="py-2 px-3 text-right font-mono text-red-600">{row.conv.toFixed(4)}</td>
+                    <td className="py-2 px-3 text-right font-mono font-bold text-sky-700">{row.adapt.toFixed(4)}</td>
+                    <td className="py-2 px-3 text-right font-mono text-slate-500">{row.excl.toFixed(4)}</td>
+                    <td className="py-2 px-3 text-right font-mono text-slate-500">
                       {row.yawConv.toFixed(3)} / {row.yawAdapt.toFixed(3)}
                     </td>
-                    <td className="py-2 px-3 text-right font-mono font-bold text-emerald-400">{row.imp}</td>
-                    <td className="py-2 px-3 text-right font-mono text-slate-400">{row.completionTime.toFixed(1)}</td>
+                    <td className="py-2 px-3 text-right font-mono font-bold text-emerald-700">{row.imp}</td>
+                    <td className="py-2 px-3 text-right font-mono text-slate-500">{row.completionTime.toFixed(1)}</td>
                   </tr>
                 );
               })}
@@ -178,7 +178,7 @@ export default function BenchmarkTable({ selectedScenario, onSelectScenario }) {
         </div>
       )}
 
-      <div className="text-[11px] text-slate-400 flex flex-wrap justify-between items-center gap-2">
+      <div className="text-[11px] text-slate-500 flex flex-wrap justify-between items-center gap-2">
         <span>Click any row to load its fault scenario in the 3D Digital Twin.</span>
         <span className="font-mono">Source: results/processed/experiment_results.csv</span>
       </div>

@@ -94,25 +94,25 @@ export default function ScenarioSelector({
   const currentSc = SCENARIOS.find(s => s.id === selectedScenario) || SCENARIOS[0];
 
   return (
-    <div className="bg-[var(--color-paper-1)] rounded border border-[var(--color-rule)] p-4 space-y-3.5">
+    <div className="bg-white rounded-lg border border-slate-200 p-4 space-y-3.5 shadow-sm">
       
       {/* Title */}
-      <div className="flex items-center justify-between pb-3 border-b border-[var(--color-rule-subtle)]">
+      <div className="flex items-center justify-between pb-3 border-b border-slate-100">
         <div className="flex items-center gap-2.5">
-          <div className="p-1.5 rounded-md bg-cyan-950/60 border border-cyan-800/60 text-cyan-400">
+          <div className="p-1.5 rounded-md bg-sky-50 border border-sky-200 text-sky-700">
             <Wrench className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-display font-bold text-base text-white tracking-wide">
+            <h3 className="font-display font-bold text-base text-slate-900 tracking-wide">
               Fault Injection Station
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600">
               Benchmark Scenarios (E0 – E9) & Live Parameter Tuning
             </p>
           </div>
         </div>
 
-        <span className="text-xs text-cyan-300 px-2.5 py-1 rounded bg-cyan-950 border border-cyan-800/80 font-medium">
+        <span className="text-xs text-sky-700 px-2.5 py-1 rounded bg-sky-50 border border-sky-200 font-medium font-mono">
           Seed: 42
         </span>
       </div>
@@ -120,10 +120,10 @@ export default function ScenarioSelector({
       {/* Preset Scenario Selector Buttons */}
       <div className="space-y-2">
         <div className="flex justify-between items-center text-xs">
-          <span className="font-semibold text-slate-300 uppercase tracking-wider">
+          <span className="font-semibold text-slate-800 uppercase tracking-wider">
             Select Experimental Scenario:
           </span>
-          <span className="text-slate-400">9 Empirical Presets</span>
+          <span className="text-slate-500">9 Empirical Presets</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -135,19 +135,19 @@ export default function ScenarioSelector({
                 onClick={() => onSelectScenario(sc.id)}
                 className={`text-left p-3 rounded-lg transition-all border font-mono ${
                   isSelected
-                    ? 'bg-cyan-950/70 border-cyan-500 text-white shadow-md ring-1 ring-cyan-500/40'
-                    : 'bg-[var(--color-paper-2)] border-[var(--color-rule)] text-slate-300 hover:border-gray-500 hover:text-white'
+                    ? 'bg-sky-50 border-sky-500 text-slate-900 shadow-sm ring-1 ring-sky-500/30'
+                    : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-slate-300 hover:bg-slate-100 hover:text-slate-900'
                 }`}
               >
                 <div className="flex items-center justify-between">
-                  <span className={`text-xs font-bold ${isSelected ? 'text-cyan-300' : 'text-slate-200'}`}>
+                  <span className={`text-xs font-bold ${isSelected ? 'text-sky-700' : 'text-slate-900'}`}>
                     {sc.id}
                   </span>
-                  <span className="text-[10px] px-1.5 py-0.2 rounded bg-[var(--color-paper-1)] text-slate-400 border border-[var(--color-rule)]">
+                  <span className="text-[10px] px-1.5 py-0.5 rounded bg-white text-slate-600 border border-slate-200">
                     {sc.category}
                   </span>
                 </div>
-                <div className="text-xs font-semibold text-slate-100 truncate mt-1">
+                <div className="text-xs font-semibold text-slate-800 truncate mt-1">
                   {sc.name.split(': ')[1]}
                 </div>
               </button>
@@ -157,50 +157,50 @@ export default function ScenarioSelector({
       </div>
 
       {/* In-Depth Scenario Explanation Card */}
-      <div className="p-4 rounded-xl bg-[var(--color-paper-2)] border border-cyan-900/60 text-xs space-y-2.5 shadow-md">
+      <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2.5">
         <div className="flex items-center justify-between">
-          <span className="font-display font-bold text-sm text-cyan-300 flex items-center gap-1.5">
-            <Info className="w-4 h-4 text-cyan-400" />
+          <span className="font-display font-bold text-sm text-sky-800 flex items-center gap-1.5">
+            <Info className="w-4 h-4 text-sky-600" />
             Active Scenario: {currentSc.name}
           </span>
-          <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-cyan-900/60 text-cyan-200 border border-cyan-700/60">
+          <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-sky-100 text-sky-800 border border-sky-200">
             {currentSc.category}
           </span>
         </div>
 
-        <p className="text-slate-300 text-xs leading-relaxed">
+        <p className="text-slate-700 text-xs leading-relaxed">
           {currentSc.shortDesc}
         </p>
 
-        <div className="space-y-1.5 pt-1 text-[11px] border-t border-[var(--color-rule-subtle)]">
-          <div className="text-slate-400">
-            <strong className="text-slate-300">Physical Origin:</strong> {currentSc.fullCause}
+        <div className="space-y-1.5 pt-1 text-[11px] border-t border-slate-200">
+          <div className="text-slate-600">
+            <strong className="text-slate-800">Physical Origin:</strong> {currentSc.fullCause}
           </div>
-          <div className="text-red-400">
-            <strong className="text-red-300">Conventional Failure:</strong> {currentSc.convImpact}
+          <div className="text-red-700">
+            <strong className="text-red-800">Conventional Failure:</strong> {currentSc.convImpact}
           </div>
-          <div className="text-emerald-400">
-            <strong className="text-emerald-300">ResilientNav Adaptation:</strong> {currentSc.adaptResponse}
+          <div className="text-emerald-700">
+            <strong className="text-emerald-800">ResilientNav Adaptation:</strong> {currentSc.adaptResponse}
           </div>
         </div>
       </div>
 
       {/* Manual Fine-Tuning Sliders with Clear Captions */}
-      <div className="pt-2 border-t border-[var(--color-rule-subtle)] space-y-3.5">
+      <div className="pt-2 border-t border-slate-200 space-y-3.5">
         <div className="flex justify-between items-center text-xs">
-          <span className="font-semibold text-slate-300 uppercase tracking-wider">
+          <span className="font-semibold text-slate-800 uppercase tracking-wider">
             Manual Fault Parameter Knobs:
           </span>
-          <span className="text-slate-400 text-[11px]">Real-time Injection</span>
+          <span className="text-slate-500 text-[11px]">Real-time Injection</span>
         </div>
 
         <div className="space-y-3">
           
           {/* Wheel Slip Knob */}
-          <div className="bg-[var(--color-paper-2)] p-3 rounded-lg border border-[var(--color-rule)] space-y-1.5">
+          <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-1.5">
             <div className="flex justify-between text-xs">
-              <span className="text-white font-medium">Wheel Slip (Traction Loss)</span>
-              <span className="text-amber-400 font-bold font-mono">{(faults.wheel_slip * 100).toFixed(0)}%</span>
+              <span className="text-slate-900 font-medium">Wheel Slip (Traction Loss)</span>
+              <span className="text-amber-700 font-bold font-mono">{(faults.wheel_slip * 100).toFixed(0)}%</span>
             </div>
             <input
               type="range"
@@ -209,18 +209,18 @@ export default function ScenarioSelector({
               step="0.05"
               value={faults.wheel_slip}
               onChange={(e) => onChangeFault('wheel_slip', parseFloat(e.target.value))}
-              className="w-full accent-cyan-400 cursor-pointer h-1.5 bg-[var(--color-paper)] rounded"
+              className="w-full accent-sky-600 cursor-pointer h-1.5 bg-slate-200 rounded"
             />
-            <div className="text-[11px] text-slate-400">
+            <div className="text-[11px] text-slate-600">
               Simulates spinning drive wheels without forward motion (slick terrain)
             </div>
           </div>
 
           {/* LiDAR Dropout Knob */}
-          <div className="bg-[var(--color-paper-2)] p-3 rounded-lg border border-[var(--color-rule)] space-y-1.5">
+          <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-1.5">
             <div className="flex justify-between text-xs">
-              <span className="text-white font-medium">LiDAR Packet Loss (Dropout)</span>
-              <span className="text-amber-400 font-bold font-mono">{(faults.lidar_dropout * 100).toFixed(0)}%</span>
+              <span className="text-slate-900 font-medium">LiDAR Packet Loss (Dropout)</span>
+              <span className="text-amber-700 font-bold font-mono">{(faults.lidar_dropout * 100).toFixed(0)}%</span>
             </div>
             <input
               type="range"
@@ -229,18 +229,18 @@ export default function ScenarioSelector({
               step="0.05"
               value={faults.lidar_dropout}
               onChange={(e) => onChangeFault('lidar_dropout', parseFloat(e.target.value))}
-              className="w-full accent-cyan-400 cursor-pointer h-1.5 bg-[var(--color-paper)] rounded"
+              className="w-full accent-sky-600 cursor-pointer h-1.5 bg-slate-200 rounded"
             />
-            <div className="text-[11px] text-slate-400">
+            <div className="text-[11px] text-slate-600">
               Randomly drops laser beam returns (simulating communication loss / occlusion)
             </div>
           </div>
 
           {/* IMU Drift Knob */}
-          <div className="bg-[var(--color-paper-2)] p-3 rounded-lg border border-[var(--color-rule)] space-y-1.5">
+          <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-1.5">
             <div className="flex justify-between text-xs">
-              <span className="text-white font-medium">IMU Gyro Yaw Drift</span>
-              <span className="text-amber-400 font-bold font-mono">{faults.imu_drift.toFixed(3)} rad/s²</span>
+              <span className="text-slate-900 font-medium">IMU Gyro Yaw Drift</span>
+              <span className="text-amber-700 font-bold font-mono">{faults.imu_drift.toFixed(3)} rad/s²</span>
             </div>
             <input
               type="range"
@@ -249,9 +249,9 @@ export default function ScenarioSelector({
               step="0.005"
               value={faults.imu_drift}
               onChange={(e) => onChangeFault('imu_drift', parseFloat(e.target.value))}
-              className="w-full accent-cyan-400 cursor-pointer h-1.5 bg-[var(--color-paper)] rounded"
+              className="w-full accent-sky-600 cursor-pointer h-1.5 bg-slate-200 rounded"
             />
-            <div className="text-[11px] text-slate-400">
+            <div className="text-[11px] text-slate-600">
               Accumulates uncorrected rotational bias over time (thermal heading walk)
             </div>
           </div>

@@ -1,19 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
-import TopBar from './components/layout/TopBar';
-import NavRail from './components/layout/NavRail';
-import InspectorPanel from './components/layout/InspectorPanel';
+import { ArrowLeft, Play, Pause, RotateCcw } from 'lucide-react';
 import HomeView from './components/views/HomeView';
-import SystemLogsView from './components/views/SystemLogsView';
 import Viewport3D from './scene/Viewport3D';
+import ScenarioSelector from './components/ScenarioSelector';
+import DiagnosticsStrip from './components/DiagnosticsStrip';
 import LiveTelemetryPlot from './components/shared/LiveTelemetryPlot';
 import PlainEnglishStatusBanner from './components/shared/PlainEnglishStatusBanner';
-import DiagnosticsStrip from './components/DiagnosticsStrip';
-import ScenarioSelector from './components/ScenarioSelector';
-import BenchmarkTable from './components/BenchmarkTable';
-import ProjectGuideModal from './components/ProjectGuideModal';
 import { TelemetryStore } from './services/TelemetryStore';
 import { DemoDataProvider } from './services/DemoDataProvider';
-import { RosbridgeProvider } from './services/RosbridgeProvider';
 import {
   DATA_SOURCE_MODES,
   PRESENTATION_MODES,
@@ -22,243 +16,184 @@ import {
 } from './types/telemetry';
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState('home');
-  const [navCollapsed, setNavCollapsed] = useState(true);
-  const [inspectorCollapsed, setInspectorCollapsed] = useState(true);
-
-  const [dataSource, setDataSource] = useState(DATA_SOURCE_MODES.DEMO);
-  const [rosUrl, setRosUrl] = useState('ws://localhost:9090');
-  const [presentationMode, setPresentationMode] = useState(PRESENTATION_MODES.OPERATOR);
+  const [view, setView] = useState('research'); // 'research' | 'studio'
   const [isSimRunning, setIsSimRunning] = useState(true);
   const [activeMode, setActiveMode] = useState(FUSION_MODES.ADAPTIVE);
   const [selectedScenario, setSelectedScenario] = useState('E5');
-  const [isGuideOpen, setIsGuideOpen] = useState(false);
-
   const [faults, setFaults] = useState(SCENARIO_PRESETS.E5);
 
   const storeRef = useRef(null);
   const demoProviderRef = useRef(null);
-  const rosProviderRef = useRef(null);
   if (!storeRef.current) {
     storeRef.current = new TelemetryStore(DATA_SOURCE_MODES.DEMO);
     demoProviderRef.current = new DemoDataProvider(storeRef.current);
-    rosProviderRef.current = new RosbridgeProvider(storeRef.current, rosUrl);
   }
 
   const [snapshot, setSnapshot] = useState(() => storeRef.current.getSnapshot());
-  const [logs, setLogs] = useState(() => storeRef.current.getLogs());
 
-  // Subscribe to throttled UI updates from TelemetryStore
   useEffect(() => {
-    return storeRef.current.subscribe((nextSnapshot, nextLogs) => {
+    return storeRef.current.subscribe((nextSnapshot) => {
       setSnapshot(nextSnapshot);
-      setLogs(nextLogs);
     });
   }, []);
 
-  // Manage active data provider (explicitly separated DEMO MODE vs LIVE ROS MODE)
   useEffect(() => {
     const demo = demoProviderRef.current;
-    const ros = rosProviderRef.current;
-    if (dataSource === DATA_SOURCE_MODES.DEMO) {
-      ros.disconnect();
-      demo.setConfig({ activeMode, faults });
-      if (isSimRunning) demo.start();
-      else demo.stop();
-    } else {
-      demo.stop();
-      storeRef.current.reset(DATA_SOURCE_MODES.LIVE_ROS);
-      ros.connect();
-    }
-    return () => {
-      demo.stop();
-      ros.disconnect();
-    };
-  }, [dataSource, isSimRunning]);
+    demo.setConfig({ activeMode, faults });
+    if (isSimRunning) demo.start();
+    else demo.stop();
+    return () => demo.stop();
+  }, [isSimRunning]);
 
-  // Sync fault/fusion config into DemoDataProvider without restarting interval
   useEffect(() => {
     demoProviderRef.current?.setConfig({ activeMode, faults });
   }, [activeMode, faults]);
 
-  const sendLiveFaults = (nextFaults) => {
-    if (dataSource !== DATA_SOURCE_MODES.LIVE_ROS) return;
-    const ros = rosProviderRef.current;
-    if (nextFaults.lidar_dropout > 0) ros.callFaultCommand('lidar', 'dropout', nextFaults.lidar_dropout);
-    else if (nextFaults.lidar_noise > 0) ros.callFaultCommand('lidar', 'noise', nextFaults.lidar_noise);
-    else ros.callFaultCommand('lidar', 'none', 0);
-
-    if (nextFaults.imu_bias > 0) ros.callFaultCommand('imu', 'bias', nextFaults.imu_bias);
-    else if (nextFaults.imu_drift > 0) ros.callFaultCommand('imu', 'drift', nextFaults.imu_drift);
-    else ros.callFaultCommand('imu', 'none', 0);
-
-    if (nextFaults.wheel_slip > 0) ros.callFaultCommand('odom', 'slip', nextFaults.wheel_slip);
-    else ros.callFaultCommand('odom', 'none', 0);
-  };
-
   const handleSelectScenario = (scId) => {
     setSelectedScenario(scId);
     const preset = SCENARIO_PRESETS[scId] || SCENARIO_PRESETS.E0;
-    const nextFaults = { ...preset };
-    setFaults(nextFaults);
-    storeRef.current.addLog('INFO', 'FAULT_LAB', `Selected scenario ${scId}.`);
-    sendLiveFaults(nextFaults);
+    setFaults({ ...preset });
+    demoProviderRef.current?.reset();
   };
 
   const handleChangeFault = (key, val) => {
-    setFaults((prev) => {
-      const next = { ...prev, [key]: val };
-      sendLiveFaults(next);
-      return next;
-    });
+    setFaults((prev) => ({ ...prev, [key]: val }));
   };
 
   const handleReset = () => {
-    if (dataSource === DATA_SOURCE_MODES.DEMO) {
-      demoProviderRef.current.reset();
-    } else {
-      storeRef.current.reset(DATA_SOURCE_MODES.LIVE_ROS);
-    }
+    demoProviderRef.current?.reset();
   };
 
-  const normalizedHealthForStrip = {
-    lidar: {
-      score: snapshot.health.lidar.score ?? 0,
-      status: snapshot.health.lidar.status,
-      covScale: snapshot.health.lidar.covScale ?? 1.0,
-    },
-    imu: {
-      score: snapshot.health.imu.score ?? 0,
-      status: snapshot.health.imu.status,
-      covScale: snapshot.health.imu.covScale ?? 1.0,
-    },
-    odom: {
-      score: snapshot.health.odom.score ?? 0,
-      status: snapshot.health.odom.status,
-      covScale: snapshot.health.odom.covScale ?? 1.0,
-    },
+  const openStudio = () => {
+    setView('studio');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  if (view === 'studio') {
+    const normalizedHealth = {
+      lidar: {
+        score: snapshot.health.lidar.score ?? 0,
+        status: snapshot.health.lidar.status,
+        covScale: snapshot.health.lidar.covScale ?? 1.0,
+      },
+      imu: {
+        score: snapshot.health.imu.score ?? 0,
+        status: snapshot.health.imu.status,
+        covScale: snapshot.health.imu.covScale ?? 1.0,
+      },
+      odom: {
+        score: snapshot.health.odom.score ?? 0,
+        status: snapshot.health.odom.status,
+        covScale: snapshot.health.odom.covScale ?? 1.0,
+      },
+    };
+
+    return (
+      <div className="min-h-screen bg-[#f9f9f9] text-[#333333]">
+        <header className="sticky top-0 z-30 bg-[#f9f9f9]/95 backdrop-blur border-b border-[#e2e2e2]">
+          <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-12 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-4">
+              <button
+                onClick={() => {
+                  setView('research');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#333333] hover:opacity-70 transition-opacity"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Research Page</span>
+              </button>
+              <span className="text-[#e2e2e2]">|</span>
+              <span className="text-[13px] font-semibold text-[#333333]">
+                ResilientNav 3D Studio
+              </span>
+              <span className="hidden sm:inline text-[12px] font-mono text-[#6b6b6b]">
+                Scenario {selectedScenario}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <select
+                value={activeMode}
+                onChange={(e) => setActiveMode(e.target.value)}
+                className="bg-white border border-[#e2e2e2] rounded-[4px] px-2.5 py-1 text-[12px] text-[#333333] focus:outline-none focus:border-[#333333] cursor-pointer"
+              >
+                <option value={FUSION_MODES.ADAPTIVE}>Adaptive Fusion</option>
+                <option value={FUSION_MODES.CONVENTIONAL}>Conventional EKF</option>
+                <option value={FUSION_MODES.EXCLUSION}>Hard Exclusion</option>
+              </select>
+
+              <button
+                onClick={() => setIsSimRunning((v) => !v)}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-white border border-[#e2e2e2] text-[12px] text-[#333333] hover:border-[#333333] transition-colors"
+              >
+                {isSimRunning ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+                <span>{isSimRunning ? 'Pause' : 'Run'}</span>
+              </button>
+
+              <button
+                onClick={handleReset}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-white border border-[#e2e2e2] text-[12px] text-[#333333] hover:border-[#333333] transition-colors"
+              >
+                <RotateCcw className="w-3 h-3" />
+                <span>Reset</span>
+              </button>
+            </div>
+          </div>
+        </header>
+
+        <main className="max-w-[1280px] mx-auto px-4 sm:px-6 py-6 space-y-5">
+          <div className="rounded-[6px] overflow-hidden border border-[#e2e2e2] bg-white">
+            <Viewport3D
+              store={storeRef.current}
+              snapshot={snapshot}
+              presentationMode={PRESENTATION_MODES.ENGINEER}
+              heightClass="h-[520px]"
+            />
+          </div>
+
+          <PlainEnglishStatusBanner
+            snapshot={snapshot}
+            selectedScenario={selectedScenario}
+            activeMode={activeMode}
+          />
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div className="lg:col-span-5">
+              <ScenarioSelector
+                selectedScenario={selectedScenario}
+                onSelectScenario={handleSelectScenario}
+                faults={faults}
+                onChangeFault={handleChangeFault}
+              />
+            </div>
+            <div className="lg:col-span-7 space-y-4">
+              <DiagnosticsStrip health={normalizedHealth} activeMode={activeMode} />
+              <LiveTelemetryPlot snapshot={snapshot} />
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   return (
-    <div className="h-screen w-screen overflow-hidden bg-[var(--color-paper)] text-[var(--color-ink)] flex flex-col">
-      <TopBar
-        onGoHome={() => setActiveTab('home')}
-        dataSource={dataSource}
-        onChangeDataSource={setDataSource}
-        connectionStatus={snapshot.connectionStatus}
-        presentationMode={presentationMode}
-        onChangePresentationMode={setPresentationMode}
+    <div className="min-h-screen bg-[#f9f9f9] text-[#333333]">
+      <HomeView
+        store={storeRef.current}
+        snapshot={snapshot}
+        presentationMode={PRESENTATION_MODES.OPERATOR}
+        selectedScenario={selectedScenario}
         activeMode={activeMode}
         onSelectMode={setActiveMode}
+        faults={faults}
+        onChangeFault={handleChangeFault}
         isSimRunning={isSimRunning}
         onTogglePlay={() => setIsSimRunning((v) => !v)}
         onReset={handleReset}
-        onOpenGuide={() => setIsGuideOpen(true)}
+        onSelectInlineScenario={handleSelectScenario}
+        onOpenStudio={openStudio}
       />
-
-      <div className="flex-1 flex min-h-0 overflow-hidden">
-        <NavRail
-          activeTab={activeTab}
-          onSelectTab={setActiveTab}
-          collapsed={navCollapsed}
-          onToggleCollapse={() => setNavCollapsed((v) => !v)}
-        />
-
-        <main className="flex-1 min-w-0 overflow-y-auto p-3 md:p-4 space-y-4">
-          {activeTab === 'home' && (
-            <HomeView
-              store={storeRef.current}
-              snapshot={snapshot}
-              presentationMode={presentationMode}
-              onLaunchStudio={() => setActiveTab('studio')}
-              onTryScenario={(scId) => {
-                handleSelectScenario(scId);
-                handleReset();
-                setActiveTab('studio');
-              }}
-              onOpenBenchmarks={() => setActiveTab('benchmarks')}
-            />
-          )}
-
-          {activeTab === 'studio' && (
-            <div className="max-w-6xl mx-auto space-y-6 pb-10">
-              <Viewport3D
-                store={storeRef.current}
-                snapshot={snapshot}
-                presentationMode={presentationMode}
-                heightClass="h-[520px]"
-              />
-
-              <PlainEnglishStatusBanner
-                snapshot={snapshot}
-                selectedScenario={selectedScenario}
-                activeMode={activeMode}
-              />
-
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-                <div className="lg:col-span-5">
-                  <ScenarioSelector
-                    selectedScenario={selectedScenario}
-                    onSelectScenario={handleSelectScenario}
-                    faults={faults}
-                    onChangeFault={handleChangeFault}
-                  />
-                </div>
-                <div className="lg:col-span-7 space-y-4">
-                  <DiagnosticsStrip health={normalizedHealthForStrip} activeMode={activeMode} />
-                  <LiveTelemetryPlot snapshot={snapshot} />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeTab === 'faults' && (
-            <ScenarioSelector
-              selectedScenario={selectedScenario}
-              onSelectScenario={handleSelectScenario}
-              faults={faults}
-              onChangeFault={handleChangeFault}
-            />
-          )}
-
-          {activeTab === 'diagnostics' && (
-            <DiagnosticsStrip health={normalizedHealthForStrip} activeMode={activeMode} />
-          )}
-
-          {activeTab === 'benchmarks' && (
-            <BenchmarkTable
-              selectedScenario={selectedScenario}
-              onSelectScenario={handleSelectScenario}
-            />
-          )}
-
-          {activeTab === 'logs' && (
-            <SystemLogsView
-              snapshot={snapshot}
-              logs={logs}
-              rosUrl={rosUrl}
-              onUpdateRosUrl={(url) => {
-                setRosUrl(url);
-                rosProviderRef.current?.setUrl(url);
-              }}
-              onReconnectRos={() => rosProviderRef.current?.connect()}
-            />
-          )}
-        </main>
-
-        {activeTab !== 'home' && (
-          <InspectorPanel
-            snapshot={snapshot}
-            presentationMode={presentationMode}
-            selectedScenario={selectedScenario}
-            activeMode={activeMode}
-            collapsed={inspectorCollapsed}
-            onToggleCollapse={() => setInspectorCollapsed((v) => !v)}
-          />
-        )}
-      </div>
-
-      <ProjectGuideModal isOpen={isGuideOpen} onClose={() => setIsGuideOpen(false)} />
     </div>
   );
 }

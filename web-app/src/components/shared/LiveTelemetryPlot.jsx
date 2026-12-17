@@ -51,26 +51,26 @@ export default function LiveTelemetryPlot({ snapshot }) {
   const latestAdapt = series.adapt.length ? series.adapt[series.adapt.length - 1] : null;
 
   return (
-    <div className="bg-[var(--color-paper-1)] rounded-lg border border-[var(--color-rule)] p-3 space-y-2">
+    <div className="bg-white rounded-lg border border-slate-200 p-3 space-y-2 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div className="flex items-center gap-2">
-          <Activity className="w-3.5 h-3.5 text-cyan-400" />
-          <span className="font-semibold text-slate-200">
+          <Activity className="w-3.5 h-3.5 text-sky-700" />
+          <span className="font-semibold text-slate-900">
             Absolute Trajectory Error (ATE Drift vs Ground Truth)
           </span>
         </div>
         <div className="flex items-center gap-4 font-mono text-[11px]">
-          <span className="text-red-400">
+          <span className="text-red-600 font-medium">
             Conv: {latestConv !== null ? `${latestConv.toFixed(3)} m` : '--'}
           </span>
-          <span className="text-cyan-400">
+          <span className="text-sky-700 font-medium">
             Adapt: {latestAdapt !== null ? `${latestAdapt.toFixed(3)} m` : '--'}
           </span>
           <span className="text-slate-500">Max Y: {series.maxErr.toFixed(1)} m</span>
         </div>
       </div>
 
-      <div className="w-full h-28 bg-[#0a0c10] rounded border border-[var(--color-rule-subtle)] overflow-hidden">
+      <div className="w-full h-28 bg-slate-50 rounded border border-slate-200 overflow-hidden">
         <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="w-full h-full">
           {[0.25, 0.5, 0.75].map((frac) => (
             <line
@@ -79,7 +79,7 @@ export default function LiveTelemetryPlot({ snapshot }) {
               y1={h * frac}
               x2={w}
               y2={h * frac}
-              stroke="#1e222d"
+              stroke="#e2e8f0"
               strokeWidth="1"
             />
           ))}

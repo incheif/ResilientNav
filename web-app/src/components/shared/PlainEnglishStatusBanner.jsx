@@ -11,10 +11,10 @@ export default function PlainEnglishStatusBanner({ snapshot, selectedScenario, a
 
   if (dataSource === DATA_SOURCE_MODES.LIVE_ROS && connectionStatus !== 'connected') {
     return (
-      <div className="rounded-lg border border-[var(--color-rule)] bg-[var(--color-paper-1)] px-3.5 py-2.5 flex items-center gap-2.5 text-xs text-slate-300">
-        <Info className="w-4 h-4 text-amber-400 shrink-0" />
+      <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 flex items-center gap-2.5 text-xs text-slate-700">
+        <Info className="w-4 h-4 text-amber-600 shrink-0" />
         <span>
-          <strong>Live ROS 2 Mode:</strong> Waiting for connection to <code className="font-mono text-cyan-300">rosbridge_websocket</code>. Switch to <strong>DEMO MODE</strong> in the top bar to preview without Gazebo running.
+          <strong>Live ROS 2 Mode:</strong> Waiting for connection to <code className="font-mono text-sky-700">rosbridge_websocket</code>. Switch to <strong>DEMO MODE</strong> in the top bar to preview without Gazebo running.
         </span>
       </div>
     );
@@ -37,15 +37,15 @@ export default function PlainEnglishStatusBanner({ snapshot, selectedScenario, a
     <div
       className={`rounded-lg border px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs ${
         isHealthy
-          ? 'border-emerald-800/40 bg-emerald-950/20 text-slate-200'
-          : 'border-amber-700/40 bg-amber-950/20 text-slate-200'
+          ? 'border-emerald-200 bg-emerald-50 text-slate-800'
+          : 'border-amber-200 bg-amber-50 text-slate-800'
       }`}
     >
       <div className="flex items-center gap-2.5">
         {isHealthy ? (
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
         ) : (
-          <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
+          <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
         )}
         <span>
           {isHealthy ? (
@@ -55,7 +55,7 @@ export default function PlainEnglishStatusBanner({ snapshot, selectedScenario, a
           ) : (
             <>
               <strong>What&apos;s happening ({selectedScenario}):</strong> Fault detected on{' '}
-              <span className="text-amber-300 font-medium">{degraded.join(', ')}</span>.{' '}
+              <span className="text-amber-800 font-semibold">{degraded.join(', ')}</span>.{' '}
               {activeMode === 'conventional'
                 ? 'Standard EKF trusts the broken sensor blindly — watch the red line drift off course.'
                 : 'ResilientNav automatically lowers trust in the bad sensor so the cyan line stays on the green true path.'}

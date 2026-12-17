@@ -34,7 +34,7 @@ export default function TopBar({
           title="ResilientNav Home"
         >
           <span className="w-2 h-2 rounded-full bg-[var(--color-accent)]" />
-          <span className="font-display font-bold text-sm tracking-tight text-white">
+          <span className="font-display font-bold text-sm tracking-tight text-[var(--color-ink)]">
             ResilientNav
           </span>
         </button>
@@ -43,7 +43,7 @@ export default function TopBar({
           onClick={() =>
             onChangeDataSource(isLive ? DATA_SOURCE_MODES.DEMO : DATA_SOURCE_MODES.LIVE_ROS)
           }
-          className="text-[11px] font-mono px-2 py-0.5 rounded-sm border border-[var(--color-rule)] bg-[var(--color-paper)] text-[var(--color-ink-dim)] hover:text-white transition-colors flex items-center gap-1.5"
+          className="text-[11px] font-mono px-2 py-0.5 rounded-sm border border-[var(--color-rule)] bg-[var(--color-paper)] text-[var(--color-ink-dim)] hover:text-[var(--color-ink)] transition-colors flex items-center gap-1.5"
           title="Click to switch between Demo simulation and Live ROS 2"
         >
           <span
@@ -80,7 +80,7 @@ export default function TopBar({
           className={`px-2 py-1 rounded-sm border text-[11px] transition-colors ${
             presentationMode === PRESENTATION_MODES.ENGINEER
               ? 'border-[var(--color-accent)]/50 text-[var(--color-accent)] bg-[var(--color-paper-2)]'
-              : 'border-[var(--color-rule)] text-[var(--color-ink-dim)] hover:text-white'
+              : 'border-[var(--color-rule)] text-[var(--color-ink-dim)] hover:text-[var(--color-ink)]'
           }`}
           title="Toggle technical engineer details"
         >

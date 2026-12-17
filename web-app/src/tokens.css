@@ -1,35 +1,43 @@
-/* ResilientNav Design Tokens — Neutral Obsidian / Graphite Industrial Workstation */
+/* ResilientNav Design Tokens — 3dworldsimulator Academic Research Aesthetic */
 :root {
-  /* Surfaces (True Neutral Graphite, zero blue tint) */
-  --color-paper: #090a0d;
-  --color-paper-1: #101216;
-  --color-paper-2: #161920;
-  --color-paper-3: #1e222b;
+  /* Surfaces */
+  --bg: #f9f9f9;
+  --color-paper: #f9f9f9;
+  --color-paper-1: #ffffff;
+  --color-paper-2: #f3f3f3;
+  --color-paper-3: #e8e8e8;
 
   /* Hairline Borders */
-  --color-rule: #232834;
-  --color-rule-subtle: #191d26;
-  --color-rule-focus: #38bdf8;
+  --line: #e2e2e2;
+  --color-rule: #e2e2e2;
+  --color-rule-subtle: #ececec;
+  --color-rule-focus: #333333;
 
   /* Typography / Inks */
-  --color-ink: #e8ecf4;
-  --color-ink-dim: #9ba3b2;
-  --color-ink-muted: #626b7a;
+  --ink: #333333;
+  --muted: #6b6b6b;
+  --faint: #9c9c9c;
+  --color-ink: #333333;
+  --color-ink-dim: #6b6b6b;
+  --color-ink-muted: #9c9c9c;
 
-  /* Restrained Accent */
-  --color-accent: #38bdf8;
-  --color-accent-dim: #0c4a6e;
-  --color-accent-glow: rgba(56, 189, 248, 0.12);
+  /* Academic Accents */
+  --accent: #b22222;
+  --ok: #1f7a3f;
+  --bad: #b03a2e;
+  --color-accent: #333333;
+  --color-accent-dim: #f3f3f3;
+  --color-accent-glow: rgba(51, 51, 51, 0.08);
 
   /* Semantic Statuses */
-  --color-healthy: #22c55e;
-  --color-degraded: #f59e0b;
-  --color-unreliable: #f97316;
-  --color-failed: #ef4444;
+  --color-healthy: #1f7a3f;
+  --color-degraded: #b45309;
+  --color-unreliable: #c2410c;
+  --color-failed: #b03a2e;
 
   /* Fonts */
-  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-display: 'Space Grotesk', -apple-system, sans-serif;
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   /* Spacing (4pt scale) */
