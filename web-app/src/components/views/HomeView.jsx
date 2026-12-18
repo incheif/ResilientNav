@@ -1,61 +1,91 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Play, Pause, RotateCcw, ArrowUpRight, Compass, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import {
+  Play,
+  Pause,
+  RotateCcw,
+  ArrowUpRight,
+  Compass,
+  ChevronLeft,
+  ChevronRight,
+  X,
+} from 'lucide-react';
 import Viewport3D from '../../scene/Viewport3D';
 import BenchmarkTable from '../BenchmarkTable';
-import ScenarioSelector from '../ScenarioSelector';
-import DiagnosticsStrip from '../DiagnosticsStrip';
-import LiveTelemetryPlot from '../shared/LiveTelemetryPlot';
-import PlainEnglishStatusBanner from '../shared/PlainEnglishStatusBanner';
 import { FUSION_MODES } from '../../types/telemetry';
 
 const RAIL_SECTIONS = [
-  { id: 'overview', num: '1', label: 'Overview' },
-  { id: 'demo', num: '2', label: 'Interactive Demo' },
-  { id: 'faults', num: '3', label: 'Fault Injection' },
-  { id: 'benchmarks', num: '4', label: 'Benchmarks (E0–E9)' },
-  { id: 'method', num: '5', label: 'How it works' },
+  { id: 'what-it-is', num: '1', label: 'What this is' },
+  { id: 'live-demo', num: '2', label: 'Live Demo' },
+  { id: 'whats-new', num: '3', label: 'What is new' },
+  { id: 'benchmarks', num: '4', label: 'Results (E0–E9)' },
+  { id: 'studio-cta', num: '5', label: 'Studio Playground' },
 ];
 
 const QUICK_SCENARIOS = [
-  { id: 'E0', label: 'Nominal Baseline', tag: 'E0' },
-  { id: 'E2', label: 'LiDAR Dropout', tag: 'E2' },
-  { id: 'E5', label: 'Wheel Slip (50%)', tag: 'E5' },
-  { id: 'E7', label: 'LiDAR Blackout', tag: 'E7' },
-  { id: 'E8', label: 'Multi-Sensor Fault', tag: 'E8' },
+  {
+    id: 'E0',
+    tag: 'E0',
+    label: 'Normal Run',
+    happening: 'All sensors work normally. True path (Green), Standard EKF (Red), and ResilientNav (Cyan) stay together.',
+  },
+  {
+    id: 'E5',
+    tag: 'E5',
+    label: 'Wheel Slip (50%)',
+    happening: 'Wheels spin 50% faster than ground speed. Standard EKF (Red) overshoots and drifts; ResilientNav (Cyan) down-weights wheel odom and stays on track.',
+  },
+  {
+    id: 'E2',
+    tag: 'E2',
+    label: 'LiDAR Dropout',
+    happening: '45% of laser scans drop out. ResilientNav inflates LiDAR covariance during blind gaps so bad scans do not pull the pose off.',
+  },
+  {
+    id: 'E7',
+    tag: 'E7',
+    label: 'LiDAR Blackout',
+    happening: 'Primary laser goes 100% offline. ResilientNav gates out LiDAR and falls back to IMU + wheel odometry.',
+  },
+  {
+    id: 'E8',
+    tag: 'E8',
+    label: 'Multi-Fault',
+    happening: 'Wheel slip, LiDAR dropout, and IMU bias happen together. Adaptive weighting balances whichever cues remain reliable.',
+  },
 ];
 
 const DEMO_STEPS = [
   {
     scenario: 'E0',
     mode: FUSION_MODES.ADAPTIVE,
-    title: '1. Normal Driving (No Sensor Faults)',
+    title: 'Step 1: Normal driving (no faults)',
     whatIsHappening:
-      'All three sensors (2D LiDAR, IMU, and Wheel Encoders) are healthy. Notice how the Green (true robot), Red (standard navigation), and Cyan (ResilientNav) paths overlap cleanly.',
-    howToExplore: 'Drag the 3D view to rotate the camera, or scroll to zoom in on the robot.',
+      'Every sensor is healthy. Green is the real robot, Red is standard ROS 2 EKF, and Cyan is ResilientNav. Because nothing is broken yet, all three lines follow the same path.',
+    howToExplore: 'Drag the 3D window to rotate the camera, or scroll to zoom.',
   },
   {
     scenario: 'E5',
     mode: FUSION_MODES.ADAPTIVE,
-    title: '2. Wet Floor Wheel Slip (Scenario E5)',
+    title: 'Step 2: Injecting 50% wheel slip (E5)',
     whatIsHappening:
-      'We just injected 50% wheel slip—the wheels spin faster than the robot actually moves. Watch the Red line (standard navigation) drift off course, while ResilientNav (Cyan) detects the slip, lowers trust in wheel odometry, and stays on the Green path.',
-    howToExplore: 'Compare the live Conv vs. Adapt error numbers below the 3D window.',
+      'On a wet floor, wheel encoders report forward motion even though the tires are slipping. Standard EKF (Red) keeps trusting the wheels and drifts off-map. ResilientNav (Cyan) sees the mismatch against LiDAR/IMU, raises wheel covariance, and stays on the Green path.',
+    howToExplore: 'Watch the live Conv vs. Adapt error numbers update below the 3D view.',
   },
   {
     scenario: 'E7',
     mode: FUSION_MODES.ADAPTIVE,
-    title: '3. Total LiDAR Blackout (Scenario E7)',
+    title: 'Step 3: Total LiDAR blackout (E7)',
     whatIsHappening:
-      'The primary laser scanner has gone 100% offline. Instead of crashing or diverging, ResilientNav gates out the dead LiDAR and relies on healthy inertial and odometry cues to keep navigating.',
-    howToExplore: 'Try switching the Mode dropdown to "Conventional EKF" to see how standard navigation fails.',
+      'Now the laser scanner stops sending scans. Instead of crashing or jumping, ResilientNav drops LiDAR weight and rides out the blackout on IMU + odometry.',
+    howToExplore: 'Switch the Mode dropdown to "Conventional EKF" to see what happens without adaptation.',
   },
   {
     scenario: null,
     mode: null,
-    title: '4. How to Navigate & Explore Further',
+    title: 'Step 4: Ready for the Studio Playground',
     whatIsHappening:
-      'You can explore the rest of the page at your own pace: use Section 3 (Fault Injection) to tune sensor failures with live sliders, Section 4 (Benchmarks) to inspect all 30 Gazebo trials, or click "Open 3D Studio" at the top for the full-screen workbench.',
-    howToExplore: 'Scroll down or use the left navigation rail (on wide screens) to jump between sections.',
+      'Now that you have seen how ResilientNav reacts to faults, scroll down to see what is new in the architecture and the 30-trial Gazebo results — or open the Studio Playground to break sensors yourself with live sliders.',
+    howToExplore: 'Use the left menu to jump to any section, or click "Open Studio Playground" at the top.',
   },
 ];
 
@@ -66,31 +96,30 @@ export default function HomeView({
   selectedScenario = 'E5',
   activeMode = FUSION_MODES.ADAPTIVE,
   onSelectMode,
-  faults,
-  onChangeFault,
   isSimRunning = true,
   onTogglePlay,
   onReset,
   onSelectInlineScenario,
   onOpenStudio,
 }) {
-  const [activeSection, setActiveSection] = useState('overview');
+  const [activeSection, setActiveSection] = useState('what-it-is');
   const [demoStep, setDemoStep] = useState(null);
 
-  const startGuidedDemo = () => {
-    setDemoStep(0);
-    onSelectMode?.(DEMO_STEPS[0].mode);
-    onSelectInlineScenario?.(DEMO_STEPS[0].scenario);
-    document.getElementById('teaser-figure')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  };
-
-  const goToDemoStep = (idx) => {
-    const clamped = Math.max(0, Math.min(DEMO_STEPS.length - 1, idx));
-    setDemoStep(clamped);
-    const step = DEMO_STEPS[clamped];
-    if (step.mode) onSelectMode?.(step.mode);
-    if (step.scenario) onSelectInlineScenario?.(step.scenario);
-  };
+  useEffect(() => {
+    const onScroll = () => {
+      const scrollY = window.scrollY + 200;
+      for (let i = RAIL_SECTIONS.length - 1; i >= 0; i--) {
+        const el = document.getElementById(RAIL_SECTIONS[i].id);
+        if (el && el.offsetTop <= scrollY) {
+          setActiveSection(RAIL_SECTIONS[i].id);
+          break;
+        }
+      }
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const liveErrors = useMemo(() => {
     const gt = snapshot.trajectories?.groundTruth || [];
@@ -107,47 +136,34 @@ export default function HomeView({
     };
   }, [snapshot.trajectories]);
 
-  useEffect(() => {
-    const onScroll = () => {
-      const scrollY = window.scrollY + 180;
-      for (let i = RAIL_SECTIONS.length - 1; i >= 0; i--) {
-        const el = document.getElementById(RAIL_SECTIONS[i].id);
-        if (el && el.offsetTop <= scrollY) {
-          setActiveSection(RAIL_SECTIONS[i].id);
-          break;
-        }
-      }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener('scroll', onScroll);
-  }, []);
+  const activeScenarioInfo =
+    QUICK_SCENARIOS.find((s) => s.id === selectedScenario) || QUICK_SCENARIOS[1];
 
-  const normalizedHealthForStrip = {
-    lidar: {
-      score: snapshot.health.lidar.score ?? 0,
-      status: snapshot.health.lidar.status,
-      covScale: snapshot.health.lidar.covScale ?? 1.0,
-    },
-    imu: {
-      score: snapshot.health.imu.score ?? 0,
-      status: snapshot.health.imu.status,
-      covScale: snapshot.health.imu.covScale ?? 1.0,
-    },
-    odom: {
-      score: snapshot.health.odom.score ?? 0,
-      status: snapshot.health.odom.status,
-      covScale: snapshot.health.odom.covScale ?? 1.0,
-    },
+  const startGuidedDemo = () => {
+    setDemoStep(0);
+    onSelectMode?.(DEMO_STEPS[0].mode);
+    onSelectInlineScenario?.(DEMO_STEPS[0].scenario);
+    document.getElementById('live-demo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const goToDemoStep = (idx) => {
+    const clamped = Math.max(0, Math.min(DEMO_STEPS.length - 1, idx));
+    setDemoStep(clamped);
+    const step = DEMO_STEPS[clamped];
+    if (step.mode) onSelectMode?.(step.mode);
+    if (step.scenario) onSelectInlineScenario?.(step.scenario);
   };
 
   return (
     <div className="bg-[#f9f9f9] text-[#333333] min-h-screen">
-      {/* Fixed Left Scroll-Spy Rail (wide viewports >=1400px, matching 3dworldsimulator) */}
+      {/* Left Scroll-Spy Menu (visible on desktop >= 1024px) */}
       <nav
-        aria-label="Section navigation"
-        className="hidden min-[1400px]:flex flex-col fixed left-[22px] top-1/2 -translate-y-1/2 max-w-[190px] z-20"
+        aria-label="Page sections"
+        className="hidden lg:flex flex-col fixed left-5 top-1/2 -translate-y-1/2 w-[176px] z-20"
       >
+        <div className="text-[11px] font-mono uppercase tracking-wider text-[#737373] mb-2 pl-3">
+          On this page
+        </div>
         {RAIL_SECTIONS.map((sec) => {
           const isActive = activeSection === sec.id;
           return (
@@ -156,8 +172,8 @@ export default function HomeView({
               href={`#${sec.id}`}
               className={`text-[13px] leading-[1.4] py-1.5 pl-3 border-l-2 transition-colors ${
                 isActive
-                  ? 'border-[#333333] text-[#333333] font-medium'
-                  : 'border-[#e2e2e2] text-[#9c9c9c] hover:text-[#333333]'
+                  ? 'border-[#333333] text-[#333333] font-semibold'
+                  : 'border-[#e2e2e2] text-[#737373] hover:text-[#333333]'
               }`}
             >
               <span className="mr-1.5 tabular-nums">{sec.num}</span>
@@ -165,32 +181,39 @@ export default function HomeView({
             </a>
           );
         })}
+
+        <div className="mt-4 pt-3 pl-3 border-t border-[#e2e2e2]">
+          <button
+            onClick={onOpenStudio}
+            className="inline-flex items-center gap-1 text-[13px] font-medium text-[#333333] underline underline-offset-[3px] hover:opacity-70"
+          >
+            <span>Studio Playground</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </nav>
 
-      {/* Main Centered Container (max-width 1040px) */}
-      <main className="max-w-[1040px] mx-auto px-4 sm:px-6 pt-10 sm:pt-16 pb-36">
-        {/* Header: Centered Title, Author, Affiliation, Plain Underlined Links */}
-        <header className="text-center">
-          <h1 className="text-[34px] sm:text-[44px] font-bold leading-[1.08] tracking-[-0.02em] text-[#333333] max-w-[820px] mx-auto mb-3.5">
-            Sensor-Failure-Aware SLAM and Autonomous Navigation in ROS 2
+      {/* Main Content Container (padded on lg+ so left menu never overlaps) */}
+      <main className="max-w-[1160px] mx-auto px-4 sm:px-6 lg:pl-[224px] lg:pr-10 pt-10 sm:pt-16 pb-36">
+        {/* Header */}
+        <header className="text-center max-w-[820px] mx-auto">
+          <h1 className="text-[32px] sm:text-[42px] font-bold leading-[1.1] tracking-[-0.02em] text-[#333333] mb-3.5">
+            ResilientNav: Sensor-Failure-Aware SLAM and Navigation in ROS 2
           </h1>
 
           <p className="text-[18px] leading-[1.6] text-[#333333] mb-1">
-            <a
-              href="#overview"
-              className="hover:underline underline-offset-[3px]"
-            >
+            <a href="#what-it-is" className="hover:underline underline-offset-[3px]">
               Dhruv Gupta
             </a>
             <sup className="text-[11px] text-[#6b6b6b] ml-[1px]">1</sup>
           </p>
 
           <p className="text-[15px] text-[#6b6b6b] mb-5">
-            <sup>1</sup>Autonomous Robotics &amp; Perception Research &nbsp;&middot;&nbsp; ROS 2 Jazzy &amp; Gazebo Harmonic
+            <sup>1</sup>ROS 2 Jazzy &middot; Gazebo Harmonic &middot; Nav2 &amp; SLAM Toolbox
           </p>
 
-          {/* Plain Underlined Text Links (matching 3dworldsimulator) */}
-          <div className="flex flex-wrap items-center justify-center gap-x-[18px] gap-y-1.5 text-[16px] text-[#333333] mb-9">
+          {/* Plain Underlined Header Links */}
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-[15px] text-[#333333] mb-4">
             <button
               onClick={startGuidedDemo}
               className="inline-flex items-center gap-1 underline underline-offset-[3px] font-medium text-[#b22222] hover:opacity-75"
@@ -202,7 +225,7 @@ export default function HomeView({
               onClick={onOpenStudio}
               className="inline-flex items-center gap-1 underline underline-offset-[3px] font-medium hover:opacity-70"
             >
-              <span>Open 3D Studio</span>
+              <span>Open Studio Playground</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
             <a
@@ -213,20 +236,63 @@ export default function HomeView({
             >
               Code
             </a>
-            <a href="#faults" className="underline underline-offset-[3px] hover:opacity-70">
-              Fault Injection
+            <a href="#whats-new" className="underline underline-offset-[3px] hover:opacity-70">
+              What is new
             </a>
             <a href="#benchmarks" className="underline underline-offset-[3px] hover:opacity-70">
-              Benchmarks
-            </a>
-            <a href="#method" className="underline underline-offset-[3px] hover:opacity-70">
-              How it works
+              Results
             </a>
           </div>
+        </header>
 
-          {/* Interactive Guided Walkthrough Card (when active) */}
+        {/* Section 1: What this project is */}
+        <section id="what-it-is" className="mt-16 pt-10 border-t border-[#e2e2e2]">
+          <div className="max-w-[740px] mx-auto">
+            <h2 className="text-[26px] font-bold leading-[1.2] tracking-[-0.01em] text-[#333333] mb-4">
+              <span className="text-[#737373] font-medium mr-2.5 tabular-nums">1</span>
+              What this project is
+            </h2>
+            <p className="text-[17px] leading-[1.6] text-[#333333] mb-4">
+              Most mobile robots fuse LiDAR, IMU, and wheel encoders inside a fixed-covariance Extended Kalman Filter
+              (EKF). That works on dry floors with clean sensors—but the moment wheels slip on a wet surface, laser
+              packets drop, or an IMU drifts, the filter keeps trusting the broken numbers and pulls the robot off
+              course.
+            </p>
+            <p className="text-[17px] leading-[1.6] text-[#333333]">
+              <strong>ResilientNav</strong> is a ROS 2 Jazzy package suite that watches each sensor in real time,
+              scores its reliability from 0 to 1, and scales down its weight in the EKF before bad data ruins SLAM or
+              Nav2 path tracking.
+            </p>
+          </div>
+        </section>
+
+        {/* Section 2: Live Demo (What is happening) */}
+        <section id="live-demo" className="mt-24 sm:mt-32 pt-10 border-t border-[#e2e2e2]">
+          <div className="max-w-[740px] mx-auto mb-6">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <h2 className="text-[26px] font-bold leading-[1.2] tracking-[-0.01em] text-[#333333]">
+                <span className="text-[#737373] font-medium mr-2.5 tabular-nums">2</span>
+                Live demo: see what happens under sensor faults
+              </h2>
+              {demoStep === null && (
+                <button
+                  onClick={startGuidedDemo}
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-[4px] border border-[#333333] bg-white text-[13px] font-medium text-[#333333] hover:bg-[#333333] hover:text-white transition-colors"
+                >
+                  <Compass className="w-3.5 h-3.5" />
+                  <span>Start 4-Step Walkthrough</span>
+                </button>
+              )}
+            </div>
+            <p className="text-[16px] leading-[1.55] text-[#6b6b6b]">
+              Pick a fault below (or start the 4-step walkthrough) to watch how standard navigation drifts while
+              ResilientNav holds the true path.
+            </p>
+          </div>
+
+          {/* Guided Walkthrough Card */}
           {demoStep !== null && (
-            <div className="text-left mb-4 rounded-[6px] border border-[#333333] bg-white p-4 space-y-2.5">
+            <div className="mb-4 rounded-[6px] border border-[#333333] bg-white p-4 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[12px] font-mono uppercase tracking-wider text-[#b22222] font-semibold">
                   Guided Demo &middot; Step {demoStep + 1} of {DEMO_STEPS.length}
@@ -271,7 +337,7 @@ export default function HomeView({
                       onClick={() => setDemoStep(null)}
                       className="inline-flex items-center gap-1 px-3 py-1 rounded-[4px] bg-[#1f7a3f] text-white text-[12px] font-medium hover:opacity-90"
                     >
-                      <span>Finish Tour</span>
+                      <span>Done</span>
                     </button>
                   )}
                 </div>
@@ -279,18 +345,18 @@ export default function HomeView({
             </div>
           )}
 
-          {/* Teaser Figure */}
-          <figure id="teaser-figure" className="text-left">
+          {/* 3D Viewport */}
+          <figure className="text-left">
             <div className="rounded-[4px] overflow-hidden border border-[#e2e2e2] bg-white">
               <Viewport3D
                 store={store}
                 snapshot={snapshot}
                 presentationMode={presentationMode}
-                heightClass="h-[380px] sm:h-[460px]"
+                heightClass="h-[380px] sm:h-[450px]"
               />
             </div>
 
-            {/* Plain-English Visual Legend & Navigation Hint */}
+            {/* Plain-English Legend & Controls */}
             <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 mt-2 rounded-[4px] bg-white border border-[#e2e2e2] text-[12px] text-[#6b6b6b]">
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
                 <span className="inline-flex items-center gap-1.5">
@@ -307,11 +373,11 @@ export default function HomeView({
                 </span>
               </div>
               <span className="text-[11px] text-[#737373]">
-                Drag to orbit &middot; Scroll to zoom &middot; Click E0–E8 below to test faults
+                Drag to orbit &middot; Scroll to zoom
               </span>
             </div>
 
-            {/* Minimal Playback + Quick Scenario + Studio Launch Bar */}
+            {/* Playback + Scenario Pills + Error Readout */}
             <div className="flex flex-wrap items-center justify-between gap-3 mt-2.5">
               <div className="flex flex-wrap items-center gap-2">
                 <button
@@ -329,21 +395,20 @@ export default function HomeView({
                   <RotateCcw className="w-3 h-3" />
                 </button>
 
-                <div className="flex items-center gap-1 ml-1">
+                <div className="flex flex-wrap items-center gap-1 ml-1">
                   {QUICK_SCENARIOS.map((sc) => {
                     const active = selectedScenario === sc.id;
                     return (
                       <button
                         key={sc.id}
                         onClick={() => onSelectInlineScenario?.(sc.id)}
-                        title={sc.label}
-                        className={`px-2 py-0.5 rounded-[4px] text-[12px] font-mono border transition-colors ${
+                        className={`px-2.5 py-1 rounded-[4px] text-[12px] font-mono border transition-colors ${
                           active
                             ? 'bg-[#333333] text-white border-[#333333]'
                             : 'bg-white text-[#6b6b6b] border-[#e2e2e2] hover:border-[#333333] hover:text-[#333333]'
                         }`}
                       >
-                        {sc.tag}
+                        {sc.tag}: {sc.label}
                       </button>
                     );
                   })}
@@ -374,146 +439,85 @@ export default function HomeView({
                   <option value={FUSION_MODES.CONVENTIONAL}>Conventional EKF</option>
                   <option value={FUSION_MODES.EXCLUSION}>Hard Exclusion</option>
                 </select>
-
-                <button
-                  onClick={onOpenStudio}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-[#333333] text-white text-[12px] font-medium hover:bg-[#1a1a1a] transition-colors"
-                >
-                  <span>Open in Studio</span>
-                  <ArrowUpRight className="w-3.5 h-3.5" />
-                </button>
               </div>
             </div>
 
-            <figcaption className="text-[14px] text-[#6b6b6b] leading-[1.5] mt-2">
-              <b className="text-[#333333] font-semibold">ResilientNav live localization under sensor faults.</b>{' '}
-              The green trajectory shows ground truth, red shows conventional fixed-covariance EKF drifting under
-              injected faults, and cyan shows ResilientNav maintaining tracking accuracy via online covariance scaling.
-            </figcaption>
-          </figure>
-        </header>
-
-        {/* Section 1: Overview */}
-        <section id="overview" className="mt-28 sm:mt-36 pt-12 sm:pt-14 border-t border-[#e2e2e2]">
-          <div className="max-w-[760px] mx-auto">
-            <h2 className="text-[27px] font-bold leading-[1.2] tracking-[-0.01em] text-[#333333] mb-3.5">
-              <span className="text-[#737373] font-medium mr-2.5 tabular-nums">1</span>
-              Overview of ResilientNav
-            </h2>
-            <p className="text-[17px] leading-[1.55] text-[#333333] mb-4">
-              Autonomous mobile robots routinely encounter progressive and intermittent sensor degradation—wheel slip on
-              wet floors, LiDAR packet dropout, or thermal IMU bias drift. Conventional Extended Kalman Filter (EKF)
-              localization pipelines assume fixed measurement noise covariances, causing corrupted sensors to pull state
-              estimates off-trajectory.
-            </p>
-            <ul className="list-disc pl-5 space-y-2 text-[17px] leading-[1.55] text-[#333333]">
-              <li>
-                <strong className="font-semibold">Online statistical health scoring:</strong> continuously scores 2D
-                LiDAR, IMU, and wheel odometry streams on a <span className="text-[#b22222] font-medium">[0, 1]</span>{' '}
-                trust scale in real time.
-              </li>
-              <li>
-                <strong className="font-semibold">Smooth covariance conditioning:</strong> scales measurement noise
-                covariances dynamically without hard-switching discontinuities, achieving{' '}
-                <span className="text-[#b22222] font-medium">up to 74% lower trajectory RMSE</span> than conventional EKF.
-              </li>
-              <li>
-                <strong className="font-semibold">Reproducible E0–E9 fault suite:</strong> benchmarks localization,
-                SLAM, and Nav2 navigation across ten standardized degradation scenarios in Gazebo Harmonic.
-              </li>
-            </ul>
-          </div>
-        </section>
-
-        {/* Section 2: Interactive Demo & Scenario Switcher */}
-        <section id="demo" className="mt-28 sm:mt-36 pt-12 sm:pt-14 border-t border-[#e2e2e2]">
-          <div className="max-w-[760px] mx-auto mb-8">
-            <h2 className="text-[27px] font-bold leading-[1.2] tracking-[-0.01em] text-[#333333] mb-3.5">
-              <span className="text-[#737373] font-medium mr-2.5 tabular-nums">2</span>
-              Interactive fault scenarios
-            </h2>
-            <p className="text-[17px] leading-[1.55] text-[#333333]">
-              Select a degradation scenario below to inject faults into the live 3D simulation above and compare
-              conventional EKF against ResilientNav adaptive fusion.
-            </p>
-          </div>
-
-          {/* 5-card selector styled like 3dworldsimulator mode cards */}
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-4">
-            {QUICK_SCENARIOS.map((sc) => {
-              const isSelected = selectedScenario === sc.id;
-              return (
-                <button
-                  key={sc.id}
-                  onClick={() => onSelectInlineScenario?.(sc.id)}
-                  className={`text-left bg-white rounded-[8px] p-3 border transition-colors ${
-                    isSelected
-                      ? 'border-[#333333] shadow-[inset_0_0_0_1px_#333333]'
-                      : 'border-[#e2e2e2] hover:border-[#9c9c9c]'
-                  }`}
-                >
-                  <div className="text-[12px] font-mono text-[#6b6b6b]">{sc.tag}</div>
-                  <div className="text-[14px] font-semibold text-[#333333] mt-0.5 leading-snug">
-                    {sc.label}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-
-          <PlainEnglishStatusBanner
-            snapshot={snapshot}
-            selectedScenario={selectedScenario}
-            activeMode={activeMode}
-          />
-        </section>
-
-        {/* Section 3: Fault Injection & Live Diagnostics */}
-        <section id="faults" className="mt-28 sm:mt-36 pt-12 sm:pt-14 border-t border-[#e2e2e2]">
-          <div className="max-w-[760px] mx-auto mb-8">
-            <h2 className="text-[27px] font-bold leading-[1.2] tracking-[-0.01em] text-[#333333] mb-3.5">
-              <span className="text-[#737373] font-medium mr-2.5 tabular-nums">3</span>
-              Fault injection &amp; live sensor diagnostics
-            </h2>
-            <p className="text-[17px] leading-[1.55] text-[#333333]">
-              Tune wheel slip, LiDAR packet dropout, and IMU gyro drift in real time to observe how the health
-              monitoring layer inflates covariance multipliers (<i>R</i><sub>adaptive</sub>) and bounds trajectory drift.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-            <div className="lg:col-span-5">
-              <ScenarioSelector
-                selectedScenario={selectedScenario}
-                onSelectScenario={onSelectInlineScenario}
-                faults={faults}
-                onChangeFault={onChangeFault}
-              />
+            {/* Plain-English status of what is happening right now */}
+            <div className="mt-3 px-3.5 py-2.5 rounded-[4px] bg-white border border-[#e2e2e2] text-[13px] text-[#333333]">
+              <strong>Right now ({activeScenarioInfo.tag} — {activeScenarioInfo.label}):</strong>{' '}
+              {activeScenarioInfo.happening}
             </div>
-            <div className="lg:col-span-7 space-y-4">
-              <DiagnosticsStrip health={normalizedHealthForStrip} activeMode={activeMode} />
-              <LiveTelemetryPlot snapshot={snapshot} />
+          </figure>
+        </section>
+
+        {/* Section 3: What is new */}
+        <section id="whats-new" className="mt-24 sm:mt-32 pt-10 border-t border-[#e2e2e2]">
+          <div className="max-w-[740px] mx-auto space-y-6">
+            <div>
+              <h2 className="text-[26px] font-bold leading-[1.2] tracking-[-0.01em] text-[#333333] mb-4">
+                <span className="text-[#737373] font-medium mr-2.5 tabular-nums">3</span>
+                What is new in ResilientNav
+              </h2>
+              <p className="text-[17px] leading-[1.6] text-[#333333]">
+                Standard ROS 2 localization (<code className="font-mono text-[15px]">robot_localization</code> +{' '}
+                <code className="font-mono text-[15px]">slam_toolbox</code>) either trusts every sensor equally or
+                forces you to write brittle on/off cutoffs. ResilientNav adds three new pieces:
+              </p>
+            </div>
+
+            <div className="space-y-6">
+              <div>
+                <h3 className="text-[19px] font-bold text-[#333333] mb-1.5">
+                  1. Per-sensor health scoring (<code className="font-mono text-[15px] font-normal">resilientnav_sensor_health</code>)
+                </h3>
+                <p className="text-[16px] leading-[1.6] text-[#333333]">
+                  Tracks valid LiDAR beam ratios, wheel-vs-IMU speed disparity, and gyro innovation residuals, then
+                  smooths each stream with an exponential moving average (<i>H</i><sub>k</sub> = &alpha;&thinsp;<i>s</i>(<i>t</i>) + (1 &minus; &alpha;)&thinsp;<i>H</i><sub>k&minus;1</sub>) so brief glitches do not cause chatter.
+                </p>
+              </div>
+
+              <div>
+                <h3 className="text-[19px] font-bold text-[#333333] mb-1.5">
+                  2. Smooth covariance scaling instead of hard cutoffs (<code className="font-mono text-[15px] font-normal">resilientnav_adaptive_fusion</code>)
+                </h3>
+                <p className="text-[16px] leading-[1.6] text-[#333333]">
+                  Rather than abruptly dropping a noisy sensor (which causes position jumps), ResilientNav inflates its
+                  measurement covariance by <i>S</i><sub>k</sub> = 1 + &beta;&thinsp;(1 &minus; <i>H</i><sub>k</sub>)<sup>2</sup>.
+                  During 50% wheel slip (E5), wheel covariance scales &times;11.6 automatically, cutting trajectory error
+                  by <span className="text-[#b22222] font-semibold">72.4%</span> (0.177m down to 0.049m).
+                </p>
+              </div>
+
+              <div>
+                <h3 className="text-[19px] font-bold text-[#333333] mb-1.5">
+                  3. Standardized E0–E9 Gazebo fault suite (<code className="font-mono text-[15px] font-normal">resilientnav_fault_injection</code>)
+                </h3>
+                <p className="text-[16px] leading-[1.6] text-[#333333]">
+                  Injects repeatable Gaussian noise, packet dropout, gyro bias, thermal drift, and wheel slip in Gazebo
+                  Harmonic so different fusion strategies can be compared under identical conditions.
+                </p>
+              </div>
             </div>
           </div>
         </section>
 
         {/* Section 4: Benchmarks */}
-        <section id="benchmarks" className="mt-28 sm:mt-36 pt-12 sm:pt-14 border-t border-[#e2e2e2]">
-          <div className="max-w-[760px] mx-auto mb-8">
-            <h2 className="text-[27px] font-bold leading-[1.2] tracking-[-0.01em] text-[#333333] mb-3.5">
+        <section id="benchmarks" className="mt-24 sm:mt-32 pt-10 border-t border-[#e2e2e2]">
+          <div className="max-w-[740px] mx-auto mb-6">
+            <h2 className="text-[26px] font-bold leading-[1.2] tracking-[-0.01em] text-[#333333] mb-3">
               <span className="text-[#737373] font-medium mr-2.5 tabular-nums">4</span>
-              Benchmark evaluation across E0–E9
+              Measured results across 30 Gazebo trials (E0–E9)
             </h2>
-            <p className="text-[17px] leading-[1.55] text-[#333333]">
-              Across 30 Gazebo Harmonic trials,{' '}
-              <span className="inline-block px-2 py-0.5 rounded-full text-[13px] font-semibold bg-[#1f7a3f] text-white">
+            <p className="text-[16px] leading-[1.55] text-[#333333]">
+              Comparison of{' '}
+              <span className="inline-block px-2 py-0.5 rounded-full text-[12px] font-semibold bg-[#1f7a3f] text-white">
                 Adaptive Fusion
               </span>{' '}
-              consistently outperforms{' '}
-              <span className="inline-block px-2 py-0.5 rounded-full text-[13px] font-semibold bg-[#b03a2e] text-white">
+              against{' '}
+              <span className="inline-block px-2 py-0.5 rounded-full text-[12px] font-semibold bg-[#b03a2e] text-white">
                 Conventional EKF
               </span>{' '}
-              and hard sensor exclusion. Click any row to load that scenario in the 3D viewer.
+              and hard sensor exclusion. Click any row to preview that scenario in the Live Demo above.
             </p>
           </div>
 
@@ -521,46 +525,31 @@ export default function HomeView({
             selectedScenario={selectedScenario}
             onSelectScenario={(scId) => {
               onSelectInlineScenario?.(scId);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              document.getElementById('live-demo')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
             }}
           />
         </section>
 
-        {/* Section 5: How it works */}
-        <section id="method" className="mt-28 sm:mt-36 pt-12 sm:pt-14 border-t border-[#e2e2e2]">
-          <div className="max-w-[760px] mx-auto space-y-10">
-            <div>
-              <h2 className="text-[27px] font-bold leading-[1.2] tracking-[-0.01em] text-[#333333] mb-3.5">
-                <span className="text-[#737373] font-medium mr-2.5 tabular-nums">5</span>
-                How it works
+        {/* Section 5: Ready for Studio Playground */}
+        <section id="studio-cta" className="mt-24 sm:mt-32 pt-10 border-t border-[#e2e2e2]">
+          <div className="max-w-[740px] mx-auto rounded-[6px] border border-[#e2e2e2] bg-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+            <div className="space-y-1.5">
+              <h2 className="text-[22px] font-bold text-[#333333]">
+                <span className="text-[#737373] font-medium mr-2 tabular-nums">5</span>
+                Try it yourself in the Studio Playground
               </h2>
-              <p className="text-[17px] leading-[1.55] text-[#333333]">
-                ResilientNav sits between raw ROS 2 sensor drivers and the state estimator, conditioning measurement
-                covariances before fusion into EKF localization, SLAM Toolbox, and Nav2.
+              <p className="text-[15px] text-[#6b6b6b] leading-relaxed">
+                Open the dedicated Studio to drag live wheel-slip, LiDAR-dropout, and IMU-drift sliders, inspect
+                per-sensor health gauges, and plot real-time ATE drift curves.
               </p>
             </div>
-
-            <div>
-              <h3 className="text-[20px] font-bold tracking-[-0.005em] text-[#333333] mt-8 mb-2.5">
-                EMA Sensor Health Scoring
-              </h3>
-              <p className="text-[17px] leading-[1.55] text-[#333333]">
-                Each modality computes an instantaneous quality score <i>s</i>(<i>t</i>) &isin; [0, 1] from scan
-                return ratios, innovation gating residuals, and wheel-IMU kinematic consistency, smoothed with an
-                exponential moving average <i>H</i><sub>k</sub> = &alpha;&thinsp;<i>s</i>(<i>t</i>) + (1 &minus; &alpha;)&thinsp;<i>H</i><sub>k&minus;1</sub>.
-              </p>
-            </div>
-
-            <div>
-              <h3 className="text-[20px] font-bold tracking-[-0.005em] text-[#333333] mt-8 mb-2.5">
-                Dynamic Covariance Conditioning
-              </h3>
-              <p className="text-[17px] leading-[1.55] text-[#333333]">
-                Instead of abruptly dropping a noisy sensor, ResilientNav scales its nominal covariance matrix by{' '}
-                <i>S</i><sub>k</sub> = 1 + &beta;&thinsp;(1 &minus; <i>H</i><sub>k</sub>)<sup>2</sup>, letting healthy
-                sensors dominate state updates smoothly while avoiding filter shocks.
-              </p>
-            </div>
+            <button
+              onClick={onOpenStudio}
+              className="shrink-0 inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-[4px] bg-[#333333] text-white text-[14px] font-medium hover:bg-[#1a1a1a] transition-colors"
+            >
+              <span>Open Studio Playground</span>
+              <ArrowUpRight className="w-4 h-4" />
+            </button>
           </div>
         </section>
       </main>

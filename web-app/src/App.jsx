@@ -101,11 +101,11 @@ export default function App() {
                 className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#333333] hover:opacity-70 transition-opacity"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Research Page</span>
+                <span>Home &amp; Demo</span>
               </button>
               <span className="text-[#e2e2e2]">|</span>
               <span className="text-[13px] font-semibold text-[#333333]">
-                ResilientNav 3D Studio
+                Studio Playground
               </span>
               <span className="hidden sm:inline text-[12px] font-mono text-[#6b6b6b]">
                 Scenario {selectedScenario}
