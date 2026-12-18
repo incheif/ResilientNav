@@ -194,7 +194,7 @@ export default function HomeView({
       </nav>
 
       {/* Main Content Container (padded on lg+ so left menu never overlaps) */}
-      <main className="max-w-[1160px] mx-auto px-4 sm:px-6 lg:pl-[224px] lg:pr-10 pt-10 sm:pt-16 pb-36">
+      <main className="max-w-[1160px] mx-auto px-4 sm:px-6 lg:pl-[224px] lg:pr-10 pt-8 sm:pt-12 pb-16">
         {/* Header */}
         <header className="text-center max-w-[820px] mx-auto">
           <h1 className="text-[32px] sm:text-[42px] font-bold leading-[1.1] tracking-[-0.02em] text-[#333333] mb-3.5">
@@ -245,30 +245,29 @@ export default function HomeView({
           </div>
         </header>
 
-        {/* Section 1: What this project is */}
-        <section id="what-it-is" className="mt-16 pt-10 border-t border-[#e2e2e2]">
+        {/* Section 1: Problem & What this project is */}
+        <section id="what-it-is" className="mt-8 pt-6 border-t border-[#e2e2e2]">
           <div className="max-w-[740px] mx-auto">
-            <h2 className="text-[26px] font-bold leading-[1.2] tracking-[-0.01em] text-[#333333] mb-4">
+            <p className="text-[17px] leading-[1.6] text-[#333333] mb-5">
+              <strong>The problem:</strong> Standard ROS 2 localization assumes sensors never fail—so when wheels slip
+              on a wet floor, laser packets drop, or an IMU drifts, a fixed-covariance EKF keeps trusting bad data and
+              drives the robot off course.
+            </p>
+            <h2 className="text-[24px] font-bold leading-[1.2] tracking-[-0.01em] text-[#333333] mb-3">
               <span className="text-[#737373] font-medium mr-2.5 tabular-nums">1</span>
               What this project is
             </h2>
-            <p className="text-[17px] leading-[1.6] text-[#333333] mb-4">
-              Most mobile robots fuse LiDAR, IMU, and wheel encoders inside a fixed-covariance Extended Kalman Filter
-              (EKF). That works on dry floors with clean sensors—but the moment wheels slip on a wet surface, laser
-              packets drop, or an IMU drifts, the filter keeps trusting the broken numbers and pulls the robot off
-              course.
-            </p>
-            <p className="text-[17px] leading-[1.6] text-[#333333]">
-              <strong>ResilientNav</strong> is a ROS 2 Jazzy package suite that watches each sensor in real time,
-              scores its reliability from 0 to 1, and scales down its weight in the EKF before bad data ruins SLAM or
-              Nav2 path tracking.
+            <p className="text-[16px] leading-[1.6] text-[#333333]">
+              <strong>ResilientNav</strong> is a ROS 2 Jazzy package suite that watches LiDAR, IMU, and wheel encoders
+              in real time, scores each sensor&apos;s reliability from 0 to 1, and scales down its weight in the EKF
+              before bad readings ruin SLAM or Nav2 path tracking.
             </p>
           </div>
         </section>
 
         {/* Section 2: Live Demo (What is happening) */}
-        <section id="live-demo" className="mt-24 sm:mt-32 pt-10 border-t border-[#e2e2e2]">
-          <div className="max-w-[740px] mx-auto mb-6">
+        <section id="live-demo" className="mt-12 pt-8 border-t border-[#e2e2e2]">
+          <div className="max-w-[740px] mx-auto mb-5">
             <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
               <h2 className="text-[26px] font-bold leading-[1.2] tracking-[-0.01em] text-[#333333]">
                 <span className="text-[#737373] font-medium mr-2.5 tabular-nums">2</span>
@@ -451,8 +450,8 @@ export default function HomeView({
         </section>
 
         {/* Section 3: What is new */}
-        <section id="whats-new" className="mt-24 sm:mt-32 pt-10 border-t border-[#e2e2e2]">
-          <div className="max-w-[740px] mx-auto space-y-6">
+        <section id="whats-new" className="mt-12 pt-8 border-t border-[#e2e2e2]">
+          <div className="max-w-[740px] mx-auto space-y-4">
             <div>
               <h2 className="text-[26px] font-bold leading-[1.2] tracking-[-0.01em] text-[#333333] mb-4">
                 <span className="text-[#737373] font-medium mr-2.5 tabular-nums">3</span>
@@ -502,8 +501,8 @@ export default function HomeView({
         </section>
 
         {/* Section 4: Benchmarks */}
-        <section id="benchmarks" className="mt-24 sm:mt-32 pt-10 border-t border-[#e2e2e2]">
-          <div className="max-w-[740px] mx-auto mb-6">
+        <section id="benchmarks" className="mt-12 pt-8 border-t border-[#e2e2e2]">
+          <div className="max-w-[740px] mx-auto mb-5">
             <h2 className="text-[26px] font-bold leading-[1.2] tracking-[-0.01em] text-[#333333] mb-3">
               <span className="text-[#737373] font-medium mr-2.5 tabular-nums">4</span>
               Measured results across 30 Gazebo trials (E0–E9)
@@ -531,7 +530,7 @@ export default function HomeView({
         </section>
 
         {/* Section 5: Ready for Studio Playground */}
-        <section id="studio-cta" className="mt-24 sm:mt-32 pt-10 border-t border-[#e2e2e2]">
+        <section id="studio-cta" className="mt-12 pt-8 border-t border-[#e2e2e2]">
           <div className="max-w-[740px] mx-auto rounded-[6px] border border-[#e2e2e2] bg-white p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
             <div className="space-y-1.5">
               <h2 className="text-[22px] font-bold text-[#333333]">
