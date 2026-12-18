@@ -112,7 +112,7 @@ export default function ScenarioSelector({
           </div>
         </div>
 
-        <span className="text-xs text-sky-700 px-2.5 py-1 rounded bg-sky-50 border border-sky-200 font-medium font-mono">
+        <span className="text-xs text-sky-700 px-2.5 py-1 rounded bg-sky-50 border border-sky-200 font-medium font-mono whitespace-nowrap shrink-0">
           Seed: 42
         </span>
       </div>
@@ -147,7 +147,7 @@ export default function ScenarioSelector({
                     {sc.category}
                   </span>
                 </div>
-                <div className="text-xs font-semibold text-slate-800 truncate mt-1">
+                <div className="text-xs font-semibold text-slate-800 leading-snug mt-1">
                   {sc.name.split(': ')[1]}
                 </div>
               </button>
@@ -203,6 +203,8 @@ export default function ScenarioSelector({
               <span className="text-amber-700 font-bold font-mono">{(faults.wheel_slip * 100).toFixed(0)}%</span>
             </div>
             <input
+              id="fault-wheel-slip"
+              name="wheel_slip"
               type="range"
               min="0"
               max="0.8"
@@ -223,6 +225,8 @@ export default function ScenarioSelector({
               <span className="text-amber-700 font-bold font-mono">{(faults.lidar_dropout * 100).toFixed(0)}%</span>
             </div>
             <input
+              id="fault-lidar-dropout"
+              name="lidar_dropout"
               type="range"
               min="0"
               max="1.0"
@@ -243,6 +247,8 @@ export default function ScenarioSelector({
               <span className="text-amber-700 font-bold font-mono">{faults.imu_drift.toFixed(3)} rad/s²</span>
             </div>
             <input
+              id="fault-imu-drift"
+              name="imu_drift"
               type="range"
               min="0"
               max="0.05"

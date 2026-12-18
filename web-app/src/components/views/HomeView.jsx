@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { Play, Pause, RotateCcw, ArrowUpRight } from 'lucide-react';
+import { Play, Pause, RotateCcw, ArrowUpRight, Compass, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import Viewport3D from '../../scene/Viewport3D';
 import BenchmarkTable from '../BenchmarkTable';
 import ScenarioSelector from '../ScenarioSelector';
@@ -24,6 +24,41 @@ const QUICK_SCENARIOS = [
   { id: 'E8', label: 'Multi-Sensor Fault', tag: 'E8' },
 ];
 
+const DEMO_STEPS = [
+  {
+    scenario: 'E0',
+    mode: FUSION_MODES.ADAPTIVE,
+    title: '1. Normal Driving (No Sensor Faults)',
+    whatIsHappening:
+      'All three sensors (2D LiDAR, IMU, and Wheel Encoders) are healthy. Notice how the Green (true robot), Red (standard navigation), and Cyan (ResilientNav) paths overlap cleanly.',
+    howToExplore: 'Drag the 3D view to rotate the camera, or scroll to zoom in on the robot.',
+  },
+  {
+    scenario: 'E5',
+    mode: FUSION_MODES.ADAPTIVE,
+    title: '2. Wet Floor Wheel Slip (Scenario E5)',
+    whatIsHappening:
+      'We just injected 50% wheel slip—the wheels spin faster than the robot actually moves. Watch the Red line (standard navigation) drift off course, while ResilientNav (Cyan) detects the slip, lowers trust in wheel odometry, and stays on the Green path.',
+    howToExplore: 'Compare the live Conv vs. Adapt error numbers below the 3D window.',
+  },
+  {
+    scenario: 'E7',
+    mode: FUSION_MODES.ADAPTIVE,
+    title: '3. Total LiDAR Blackout (Scenario E7)',
+    whatIsHappening:
+      'The primary laser scanner has gone 100% offline. Instead of crashing or diverging, ResilientNav gates out the dead LiDAR and relies on healthy inertial and odometry cues to keep navigating.',
+    howToExplore: 'Try switching the Mode dropdown to "Conventional EKF" to see how standard navigation fails.',
+  },
+  {
+    scenario: null,
+    mode: null,
+    title: '4. How to Navigate & Explore Further',
+    whatIsHappening:
+      'You can explore the rest of the page at your own pace: use Section 3 (Fault Injection) to tune sensor failures with live sliders, Section 4 (Benchmarks) to inspect all 30 Gazebo trials, or click "Open 3D Studio" at the top for the full-screen workbench.',
+    howToExplore: 'Scroll down or use the left navigation rail (on wide screens) to jump between sections.',
+  },
+];
+
 export default function HomeView({
   store,
   snapshot,
@@ -40,6 +75,22 @@ export default function HomeView({
   onOpenStudio,
 }) {
   const [activeSection, setActiveSection] = useState('overview');
+  const [demoStep, setDemoStep] = useState(null);
+
+  const startGuidedDemo = () => {
+    setDemoStep(0);
+    onSelectMode?.(DEMO_STEPS[0].mode);
+    onSelectInlineScenario?.(DEMO_STEPS[0].scenario);
+    document.getElementById('teaser-figure')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
+  const goToDemoStep = (idx) => {
+    const clamped = Math.max(0, Math.min(DEMO_STEPS.length - 1, idx));
+    setDemoStep(clamped);
+    const step = DEMO_STEPS[clamped];
+    if (step.mode) onSelectMode?.(step.mode);
+    if (step.scenario) onSelectInlineScenario?.(step.scenario);
+  };
 
   const liveErrors = useMemo(() => {
     const gt = snapshot.trajectories?.groundTruth || [];
@@ -141,6 +192,13 @@ export default function HomeView({
           {/* Plain Underlined Text Links (matching 3dworldsimulator) */}
           <div className="flex flex-wrap items-center justify-center gap-x-[18px] gap-y-1.5 text-[16px] text-[#333333] mb-9">
             <button
+              onClick={startGuidedDemo}
+              className="inline-flex items-center gap-1 underline underline-offset-[3px] font-medium text-[#b22222] hover:opacity-75"
+            >
+              <Compass className="w-3.5 h-3.5" />
+              <span>Guided Demo</span>
+            </button>
+            <button
               onClick={onOpenStudio}
               className="inline-flex items-center gap-1 underline underline-offset-[3px] font-medium hover:opacity-70"
             >
@@ -148,7 +206,7 @@ export default function HomeView({
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
             <a
-              href="https://github.com"
+              href="https://github.com/incheif/ResilientNav"
               target="_blank"
               rel="noreferrer"
               className="underline underline-offset-[3px] hover:opacity-70"
@@ -166,8 +224,63 @@ export default function HomeView({
             </a>
           </div>
 
+          {/* Interactive Guided Walkthrough Card (when active) */}
+          {demoStep !== null && (
+            <div className="text-left mb-4 rounded-[6px] border border-[#333333] bg-white p-4 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12px] font-mono uppercase tracking-wider text-[#b22222] font-semibold">
+                  Guided Demo &middot; Step {demoStep + 1} of {DEMO_STEPS.length}
+                </span>
+                <button
+                  onClick={() => setDemoStep(null)}
+                  className="text-[#6b6b6b] hover:text-[#333333] p-0.5"
+                  aria-label="Close guided demo"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+              <div className="text-[16px] font-bold text-[#333333]">
+                {DEMO_STEPS[demoStep].title}
+              </div>
+              <p className="text-[14px] leading-[1.55] text-[#333333]">
+                {DEMO_STEPS[demoStep].whatIsHappening}
+              </p>
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#e2e2e2]">
+                <span className="text-[12px] text-[#6b6b6b]">
+                  <strong className="text-[#333333]">Tip:</strong> {DEMO_STEPS[demoStep].howToExplore}
+                </span>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    onClick={() => goToDemoStep(demoStep - 1)}
+                    disabled={demoStep === 0}
+                    className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] border border-[#e2e2e2] text-[12px] text-[#333333] disabled:opacity-40 hover:border-[#333333]"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" />
+                    <span>Back</span>
+                  </button>
+                  {demoStep < DEMO_STEPS.length - 1 ? (
+                    <button
+                      onClick={() => goToDemoStep(demoStep + 1)}
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-[4px] bg-[#333333] text-white text-[12px] font-medium hover:bg-[#1a1a1a]"
+                    >
+                      <span>Next Step</span>
+                      <ChevronRight className="w-3.5 h-3.5" />
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => setDemoStep(null)}
+                      className="inline-flex items-center gap-1 px-3 py-1 rounded-[4px] bg-[#1f7a3f] text-white text-[12px] font-medium hover:opacity-90"
+                    >
+                      <span>Finish Tour</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
           {/* Teaser Figure */}
-          <figure className="text-left">
+          <figure id="teaser-figure" className="text-left">
             <div className="rounded-[4px] overflow-hidden border border-[#e2e2e2] bg-white">
               <Viewport3D
                 store={store}
@@ -175,6 +288,27 @@ export default function HomeView({
                 presentationMode={presentationMode}
                 heightClass="h-[380px] sm:h-[460px]"
               />
+            </div>
+
+            {/* Plain-English Visual Legend & Navigation Hint */}
+            <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 mt-2 rounded-[4px] bg-white border border-[#e2e2e2] text-[12px] text-[#6b6b6b]">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#1f7a3f]" />
+                  <span><strong className="text-[#333333]">Green:</strong> True Robot</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#b03a2e]" />
+                  <span><strong className="text-[#333333]">Red:</strong> Standard Nav (Drifts)</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#0284c7]" />
+                  <span><strong className="text-[#333333]">Cyan:</strong> ResilientNav (Safe)</span>
+                </span>
+              </div>
+              <span className="text-[11px] text-[#737373]">
+                Drag to orbit &middot; Scroll to zoom &middot; Click E0–E8 below to test faults
+              </span>
             </div>
 
             {/* Minimal Playback + Quick Scenario + Studio Launch Bar */}
@@ -229,6 +363,8 @@ export default function HomeView({
                 )}
 
                 <select
+                  id="research-fusion-mode"
+                  name="fusion_mode"
                   value={activeMode}
                   onChange={(e) => onSelectMode?.(e.target.value)}
                   className="bg-white border border-[#e2e2e2] rounded-[4px] px-2 py-1 text-[12px] text-[#333333] focus:outline-none focus:border-[#333333] cursor-pointer"
@@ -261,7 +397,7 @@ export default function HomeView({
         <section id="overview" className="mt-28 sm:mt-36 pt-12 sm:pt-14 border-t border-[#e2e2e2]">
           <div className="max-w-[760px] mx-auto">
             <h2 className="text-[27px] font-bold leading-[1.2] tracking-[-0.01em] text-[#333333] mb-3.5">
-              <span className="text-[#9c9c9c] font-medium mr-2.5 tabular-nums">1</span>
+              <span className="text-[#737373] font-medium mr-2.5 tabular-nums">1</span>
               Overview of ResilientNav
             </h2>
             <p className="text-[17px] leading-[1.55] text-[#333333] mb-4">
@@ -293,7 +429,7 @@ export default function HomeView({
         <section id="demo" className="mt-28 sm:mt-36 pt-12 sm:pt-14 border-t border-[#e2e2e2]">
           <div className="max-w-[760px] mx-auto mb-8">
             <h2 className="text-[27px] font-bold leading-[1.2] tracking-[-0.01em] text-[#333333] mb-3.5">
-              <span className="text-[#9c9c9c] font-medium mr-2.5 tabular-nums">2</span>
+              <span className="text-[#737373] font-medium mr-2.5 tabular-nums">2</span>
               Interactive fault scenarios
             </h2>
             <p className="text-[17px] leading-[1.55] text-[#333333]">
@@ -336,7 +472,7 @@ export default function HomeView({
         <section id="faults" className="mt-28 sm:mt-36 pt-12 sm:pt-14 border-t border-[#e2e2e2]">
           <div className="max-w-[760px] mx-auto mb-8">
             <h2 className="text-[27px] font-bold leading-[1.2] tracking-[-0.01em] text-[#333333] mb-3.5">
-              <span className="text-[#9c9c9c] font-medium mr-2.5 tabular-nums">3</span>
+              <span className="text-[#737373] font-medium mr-2.5 tabular-nums">3</span>
               Fault injection &amp; live sensor diagnostics
             </h2>
             <p className="text-[17px] leading-[1.55] text-[#333333]">
@@ -365,7 +501,7 @@ export default function HomeView({
         <section id="benchmarks" className="mt-28 sm:mt-36 pt-12 sm:pt-14 border-t border-[#e2e2e2]">
           <div className="max-w-[760px] mx-auto mb-8">
             <h2 className="text-[27px] font-bold leading-[1.2] tracking-[-0.01em] text-[#333333] mb-3.5">
-              <span className="text-[#9c9c9c] font-medium mr-2.5 tabular-nums">4</span>
+              <span className="text-[#737373] font-medium mr-2.5 tabular-nums">4</span>
               Benchmark evaluation across E0–E9
             </h2>
             <p className="text-[17px] leading-[1.55] text-[#333333]">
@@ -395,7 +531,7 @@ export default function HomeView({
           <div className="max-w-[760px] mx-auto space-y-10">
             <div>
               <h2 className="text-[27px] font-bold leading-[1.2] tracking-[-0.01em] text-[#333333] mb-3.5">
-                <span className="text-[#9c9c9c] font-medium mr-2.5 tabular-nums">5</span>
+                <span className="text-[#737373] font-medium mr-2.5 tabular-nums">5</span>
                 How it works
               </h2>
               <p className="text-[17px] leading-[1.55] text-[#333333]">

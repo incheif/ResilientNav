@@ -114,6 +114,8 @@ export default function App() {
 
             <div className="flex items-center gap-2">
               <select
+                id="studio-fusion-mode"
+                name="fusion_mode"
                 value={activeMode}
                 onChange={(e) => setActiveMode(e.target.value)}
                 className="bg-white border border-[#e2e2e2] rounded-[4px] px-2.5 py-1 text-[12px] text-[#333333] focus:outline-none focus:border-[#333333] cursor-pointer"

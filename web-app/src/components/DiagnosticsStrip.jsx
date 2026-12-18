@@ -172,7 +172,7 @@ export default function DiagnosticsStrip({ health, activeMode }) {
                   />
                 </div>
 
-                <div className="text-[11px] text-slate-500 truncate">
+                <div className="text-[11px] text-slate-500 leading-snug">
                   Evaluator: {sensor.metricLabel}
                 </div>
               </div>
