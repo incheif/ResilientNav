@@ -8,6 +8,7 @@ import LiveTelemetryPlot from './components/shared/LiveTelemetryPlot';
 import PlainEnglishStatusBanner from './components/shared/PlainEnglishStatusBanner';
 import { TelemetryStore } from './services/TelemetryStore';
 import { DemoDataProvider } from './services/DemoDataProvider';
+import { RosbridgeProvider } from './services/RosbridgeProvider';
 import {
   DATA_SOURCE_MODES,
   PRESENTATION_MODES,
@@ -16,7 +17,8 @@ import {
 } from './types/telemetry';
 
 export default function App() {
-  const [view, setView] = useState('research'); // 'research' | 'studio'
+  const [view, setView] = useState('research'); // 'research' | 'workstation'
+  const [dataSource, setDataSource] = useState(DATA_SOURCE_MODES.DEMO);
   const [isSimRunning, setIsSimRunning] = useState(true);
   const [activeMode, setActiveMode] = useState(FUSION_MODES.ADAPTIVE);
   const [selectedScenario, setSelectedScenario] = useState('E5');
@@ -24,9 +26,11 @@ export default function App() {
 
   const storeRef = useRef(null);
   const demoProviderRef = useRef(null);
+  const rosProviderRef = useRef(null);
   if (!storeRef.current) {
     storeRef.current = new TelemetryStore(DATA_SOURCE_MODES.DEMO);
     demoProviderRef.current = new DemoDataProvider(storeRef.current);
+    rosProviderRef.current = new RosbridgeProvider(storeRef.current, 'ws://localhost:9090');
   }
 
   const [snapshot, setSnapshot] = useState(() => storeRef.current.getSnapshot());
@@ -37,13 +41,32 @@ export default function App() {
     });
   }, []);
 
+  // Only run background workstation simulation while in workstation view
   useEffect(() => {
     const demo = demoProviderRef.current;
-    demo.setConfig({ activeMode, faults });
-    if (isSimRunning) demo.start();
-    else demo.stop();
-    return () => demo.stop();
-  }, [isSimRunning]);
+    const ros = rosProviderRef.current;
+    if (view !== 'workstation') {
+      demo.stop();
+      ros.disconnect();
+      return;
+    }
+
+    if (dataSource === DATA_SOURCE_MODES.DEMO) {
+      ros.disconnect();
+      demo.setConfig({ activeMode, faults });
+      if (isSimRunning) demo.start();
+      else demo.stop();
+    } else {
+      demo.stop();
+      storeRef.current.reset(DATA_SOURCE_MODES.LIVE_ROS);
+      ros.connect();
+    }
+
+    return () => {
+      demo.stop();
+      ros.disconnect();
+    };
+  }, [view, dataSource, isSimRunning]);
 
   useEffect(() => {
     demoProviderRef.current?.setConfig({ activeMode, faults });
@@ -61,15 +84,19 @@ export default function App() {
   };
 
   const handleReset = () => {
-    demoProviderRef.current?.reset();
+    if (dataSource === DATA_SOURCE_MODES.DEMO) {
+      demoProviderRef.current?.reset();
+    } else {
+      storeRef.current.reset(DATA_SOURCE_MODES.LIVE_ROS);
+    }
   };
 
-  const openStudio = () => {
-    setView('studio');
+  const openWorkstation = () => {
+    setView('workstation');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  if (view === 'studio') {
+  if (view === 'workstation') {
     const normalizedHealth = {
       lidar: {
         score: snapshot.health.lidar.score ?? 0,
@@ -92,50 +119,68 @@ export default function App() {
       <div className="min-h-screen bg-[#f9f9f9] text-[#333333]">
         <header className="sticky top-0 z-30 bg-[#f9f9f9]/95 backdrop-blur border-b border-[#e2e2e2]">
           <div className="max-w-[1280px] mx-auto px-4 sm:px-6 h-12 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3">
               <button
                 onClick={() => {
                   setView('research');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#333333] hover:opacity-70 transition-opacity"
+                className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#0f172a] hover:opacity-70"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Home &amp; Demo</span>
+                <span>Research Overview</span>
               </button>
-              <span className="text-[#e2e2e2]">|</span>
-              <span className="text-[13px] font-semibold text-[#333333]">
-                Studio Playground
+              <span className="text-[#cbd5e1]">|</span>
+              <span className="text-[13px] font-semibold text-[#0f172a]">
+                Research Workstation
               </span>
-              <span className="hidden sm:inline text-[12px] font-mono text-[#6b6b6b]">
-                Scenario {selectedScenario}
-              </span>
+              <button
+                onClick={() =>
+                  setDataSource((prev) =>
+                    prev === DATA_SOURCE_MODES.DEMO
+                      ? DATA_SOURCE_MODES.LIVE_ROS
+                      : DATA_SOURCE_MODES.DEMO
+                  )
+                }
+                className="hidden sm:inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-[#e2e8f0] bg-white text-[11px] font-mono text-[#475569] hover:border-[#0f172a]"
+              >
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    dataSource === DATA_SOURCE_MODES.DEMO ? 'bg-amber-500' : 'bg-emerald-600'
+                  }`}
+                />
+                <span>
+                  {dataSource === DATA_SOURCE_MODES.DEMO ? 'Illustrative Demo' : `Live ROS 2 (${snapshot.connectionStatus})`}
+                </span>
+              </button>
             </div>
 
             <div className="flex items-center gap-2">
               <select
-                id="studio-fusion-mode"
+                id="workstation-fusion-mode"
                 name="fusion_mode"
                 value={activeMode}
                 onChange={(e) => setActiveMode(e.target.value)}
-                className="bg-white border border-[#e2e2e2] rounded-[4px] px-2.5 py-1 text-[12px] text-[#333333] focus:outline-none focus:border-[#333333] cursor-pointer"
+                className="bg-white border border-[#e2e2e2] rounded-[4px] px-2.5 py-1 text-[12px] text-[#333333] focus:outline-none focus:border-[#0f172a] cursor-pointer"
               >
                 <option value={FUSION_MODES.ADAPTIVE}>Adaptive Fusion</option>
                 <option value={FUSION_MODES.CONVENTIONAL}>Conventional EKF</option>
                 <option value={FUSION_MODES.EXCLUSION}>Hard Exclusion</option>
               </select>
 
-              <button
-                onClick={() => setIsSimRunning((v) => !v)}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-white border border-[#e2e2e2] text-[12px] text-[#333333] hover:border-[#333333] transition-colors"
-              >
-                {isSimRunning ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
-                <span>{isSimRunning ? 'Pause' : 'Run'}</span>
-              </button>
+              {dataSource === DATA_SOURCE_MODES.DEMO && (
+                <button
+                  onClick={() => setIsSimRunning((v) => !v)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-white border border-[#e2e2e2] text-[12px] text-[#333333] hover:border-[#0f172a]"
+                >
+                  {isSimRunning ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+                  <span>{isSimRunning ? 'Pause' : 'Run'}</span>
+                </button>
+              )}
 
               <button
                 onClick={handleReset}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-white border border-[#e2e2e2] text-[12px] text-[#333333] hover:border-[#333333] transition-colors"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-white border border-[#e2e2e2] text-[12px] text-[#333333] hover:border-[#0f172a]"
               >
                 <RotateCcw className="w-3 h-3" />
                 <span>Reset</span>
@@ -150,7 +195,7 @@ export default function App() {
               store={storeRef.current}
               snapshot={snapshot}
               presentationMode={PRESENTATION_MODES.ENGINEER}
-              heightClass="h-[520px]"
+              heightClass="h-[500px]"
             />
           </div>
 
@@ -181,21 +226,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-[#f9f9f9] text-[#333333]">
-      <HomeView
-        store={storeRef.current}
-        snapshot={snapshot}
-        presentationMode={PRESENTATION_MODES.OPERATOR}
-        selectedScenario={selectedScenario}
-        activeMode={activeMode}
-        onSelectMode={setActiveMode}
-        faults={faults}
-        onChangeFault={handleChangeFault}
-        isSimRunning={isSimRunning}
-        onTogglePlay={() => setIsSimRunning((v) => !v)}
-        onReset={handleReset}
-        onSelectInlineScenario={handleSelectScenario}
-        onOpenStudio={openStudio}
-      />
+      <HomeView onOpenWorkstation={openWorkstation} />
     </div>
   );
 }
