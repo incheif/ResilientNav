@@ -10,7 +10,7 @@ const STAGES = [
   {
     id: 'detect',
     title: 'Fault Detection',
-    sub: 'Dropouts, slip & bias checks',
+    sub: 'Check for dropouts, slip and bias',
   },
   {
     id: 'health',
@@ -25,12 +25,12 @@ const STAGES = [
   {
     id: 'ekf',
     title: 'EKF',
-    sub: 'Weighted state fusion',
+    sub: 'Combine measurements',
   },
   {
     id: 'nav',
     title: 'Navigation',
-    sub: 'SLAM & path tracking',
+    sub: 'Mapping and route following',
   },
 ];
 
@@ -50,19 +50,19 @@ export default function PipelineDiagram({ health }) {
       name: 'Wheel Odometry (/odom)',
       score: health?.odom?.score ?? 1.0,
       covScale: health?.odom?.covScale ?? 1.0,
-      note: 'Adapted in ROS 2 (/odom → /odom_adaptive)',
+      note: 'ROS 2 publishes adjusted odometry on /odom_adaptive',
     },
     {
       name: '6-Axis IMU (/imu/data)',
       score: health?.imu?.score ?? 1.0,
       covScale: health?.imu?.covScale ?? 1.0,
-      note: 'Adapted in ROS 2 (/imu/data → /imu/data_adaptive)',
+      note: 'ROS 2 publishes adjusted IMU data on /imu/data_adaptive',
     },
     {
       name: '2D LiDAR (/scan)',
       score: health?.lidar?.score ?? 1.0,
       covScale: health?.lidar?.covScale ?? 1.0,
-      note: 'Health monitored; ROS 2 scan covariance adaptation not yet integrated',
+      note: 'Health monitored; adaptive scan processing not yet connected',
     },
   ];
 
@@ -109,10 +109,10 @@ export default function PipelineDiagram({ health }) {
       <div className="bg-white rounded-[6px] border border-[#e2e8f0] p-4 sm:p-5 space-y-4">
         <div>
           <h3 className="text-[15px] font-bold text-[#0f172a]">
-            Sensor Health vs. Covariance Inflation (Live from Comparison)
+            Sensor health and measurement uncertainty
           </h3>
           <p className="text-[13px] text-[#475569]">
-            As a sensor&apos;s health drops, its covariance multiplier rises—telling the EKF to give those measurements less influence.
+            When the health score falls, the covariance multiplier increases. This makes the EKF rely less on that measurement.
           </p>
         </div>
 
@@ -178,8 +178,8 @@ export default function PipelineDiagram({ health }) {
             {showAdvanced ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             <span>
               {showAdvanced
-                ? 'Hide Mathematical Details & ROS 2 Diagnostics'
-                : 'Advanced: Mathematical Formulation & ROS 2 Topic Mapping'}
+                ? 'Hide equations and ROS 2 topics'
+                : 'Show equations and ROS 2 topics'}
             </span>
           </button>
 
@@ -197,7 +197,7 @@ export default function PipelineDiagram({ health }) {
                 <code className="font-mono bg-white px-1.5 py-0.5 rounded border border-[#e2e8f0]">
                   S_k = 1.0 + α_scale · (1.0 - H_k)^β
                 </code>{' '}
-                (and gated when H_k &lt; 0.20).
+                (measurements are strongly downweighted below H_k = 0.20 in adaptive mode).
               </p>
               <p>
                 <strong>ROS 2 Node Audit:</strong>{' '}
