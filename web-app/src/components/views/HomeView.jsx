@@ -76,7 +76,7 @@ export default function HomeView({ onOpenWorkstation }) {
         {/* Header */}
         <header className="text-center max-w-[820px] mx-auto">
           <h1 className="text-[32px] sm:text-[42px] font-bold leading-[1.1] tracking-[-0.02em] text-[#0f172a] mb-3">
-            What happens when a robot&apos;s sensors fail?
+            Can a robot keep navigating when its sensors fail?
           </h1>
 
           <p className="text-[18px] leading-[1.5] text-[#334155] mb-2">
@@ -126,17 +126,17 @@ export default function HomeView({ onOpenWorkstation }) {
               Overview: What problem are we solving?
             </h2>
             <p className="text-[16px] leading-[1.6] text-[#334155]">
-              Autonomous mobile robots rely on three primary sensors to know where they are: <strong>2D LiDAR</strong>{' '}
-              (matching laser scans against walls), an <strong>IMU</strong> (measuring rotation rate), and{' '}
-              <strong>wheel odometry</strong> (counting wheel turns). Standard ROS 2 localization fuses these inputs
-              using an Extended Kalman Filter (EKF) with fixed trust weights.
+              Mobile robots use <strong>LiDAR</strong> to scan their surroundings, an <strong>IMU</strong> to measure motion,
+              and <strong>wheel odometry</strong> to estimate distance travelled. In this project, an Extended Kalman
+              Filter (EKF) combines IMU and odometry measurements. A separate SLAM system uses LiDAR scans to build
+              a map and help locate the robot.
             </p>
             <p className="text-[16px] leading-[1.6] text-[#334155]">
-              When a sensor degrades—wheels slip on a wet floor, laser packets drop out, or an IMU drifts—a
-              fixed-covariance filter keeps trusting the corrupted readings. That causes <strong>localisation drift</strong>,{' '}
-              <strong>warped maps</strong>, and <strong>navigation collisions or failed goals</strong>.{' '}
-              <strong>ResilientNav</strong> is a fault-aware navigation architecture that monitors sensor health in real
-              time and dynamically adjusts its trust (measurement covariance) in each sensor before fusion.
+              Wheel slip, missed LiDAR scans and IMU drift can make position estimates less reliable. If the system
+              continues to treat faulty measurements as accurate, the robot may lose track of its position or miss
+              its destination. <strong>ResilientNav</strong> tests a way to detect these problems and reduce the
+              influence of unreliable IMU and odometry measurements. The goal is to improve navigation under sensor
+              faults, not to assume that every fault can be recovered from.
             </p>
           </div>
         </section>
@@ -146,12 +146,12 @@ export default function HomeView({ onOpenWorkstation }) {
           <div className="max-w-[780px] mx-auto mb-5">
             <h2 className="text-[24px] font-bold tracking-[-0.01em] text-[#0f172a] mb-2">
               <span className="text-[#64748b] font-medium mr-2.5 tabular-nums">2</span>
-              Interactive comparison: Why does adaptive trust matter?
+              Comparison: fixed versus adaptive sensor weighting
             </h2>
             <p className="text-[15px] leading-[1.55] text-[#475569]">
-              Both robots below start at the same pose in the same arena with the exact same planned path and faults.
-              Watch how <strong>Conventional Navigation</strong> (fixed covariance) diverges under faults compared to{' '}
-              <strong>ResilientNav</strong> (health-aware covariance scaling).
+              The two browser simulations use the same starting position, route and sensor fault settings.
+              Compare a fixed-covariance estimator with one that adjusts measurement uncertainty as sensor
+              health changes. This is an illustration, not a measured Gazebo result.
             </p>
           </div>
 
@@ -166,8 +166,9 @@ export default function HomeView({ onOpenWorkstation }) {
               Architecture: How does it work?
             </h2>
             <p className="text-[15px] leading-[1.55] text-[#475569]">
-              ResilientNav sits between raw sensor drivers and the state estimator, turning fault detection into smooth
-              covariance adjustments so healthy sensors guide the robot.
+              The system monitors incoming sensor data, assigns health scores and adjusts the measurement covariance
+              passed to the state estimator. Lower-confidence measurements then have less influence on its
+              position estimate.
             </p>
           </div>
 
@@ -179,11 +180,11 @@ export default function HomeView({ onOpenWorkstation }) {
           <div className="max-w-[780px] mx-auto mb-5">
             <h2 className="text-[24px] font-bold tracking-[-0.01em] text-[#0f172a] mb-2">
               <span className="text-[#64748b] font-medium mr-2.5 tabular-nums">4</span>
-              Experiments: What have we actually demonstrated?
+              Experiments: what the results show
             </h2>
             <p className="text-[15px] leading-[1.55] text-[#475569]">
-              We clearly separate illustrative browser demonstrations, synthetic Python runner outputs, and the current
-              state of the ROS 2 / Gazebo integration.
+              The browser comparison and Python benchmarks use synthetic data. The ROS 2 packages are separate,
+              and their end-to-end navigation performance still needs testing in Gazebo.
             </p>
           </div>
 
@@ -196,11 +197,11 @@ export default function HomeView({ onOpenWorkstation }) {
             <div className="space-y-1">
               <h2 className="text-[20px] font-bold text-[#0f172a]">
                 <span className="text-[#64748b] font-medium mr-2 tabular-nums">5</span>
-                Research Workstation (3D Twin &amp; Live ROS 2)
+                Research workstation
               </h2>
               <p className="text-[14px] text-[#475569]">
-                Open the full Three.js 3D workstation to inspect TF frames, live ATE plots, detailed sensor health
-                diagnostics, or connect to a running Gazebo / ROS 2 stack via <code className="font-mono">rosbridge_websocket</code>.
+                Inspect the robot model, coordinate frames, position-error plots and sensor diagnostics. You can also
+                connect the workstation to a running ROS 2 system using <code className="font-mono">rosbridge_websocket</code>.
               </p>
             </div>
             <button
