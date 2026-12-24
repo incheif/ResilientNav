@@ -50,15 +50,15 @@ export default function PlainEnglishStatusBanner({ snapshot, selectedScenario, a
         <span>
           {isHealthy ? (
             <>
-              <strong>What&apos;s happening ({selectedScenario}):</strong> All 3 sensors are healthy. Both standard and adaptive navigation track the green true path closely.
+              <strong>What&apos;s happening ({selectedScenario}):</strong> All three sensor health scores are in the healthy range.
             </>
           ) : (
             <>
               <strong>What&apos;s happening ({selectedScenario}):</strong> Fault detected on{' '}
               <span className="text-amber-800 font-semibold">{degraded.join(', ')}</span>.{' '}
               {activeMode === 'conventional'
-                ? 'Standard EKF trusts the broken sensor blindly — watch the red line drift off course.'
-                : 'ResilientNav automatically lowers trust in the bad sensor so the cyan line stays on the green true path.'}
+                ? 'The conventional configuration does not adjust its measurement covariance when sensor health changes.'
+                : 'The adaptive configuration increases measurement uncertainty for sensors with low health scores.'}
             </>
           )}
         </span>
