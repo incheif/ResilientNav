@@ -4,7 +4,7 @@ import {
   Pause,
   RotateCcw,
   ShieldCheck,
-  AlertTriangle,
+  Info,
   HelpCircle,
 } from 'lucide-react';
 import {
@@ -553,19 +553,23 @@ export default function SideBySideComparison({ onSnapshotUpdate }) {
       </div>
 
       {/* Plain-English Live Fault Explanation */}
-      <div
-        className={`rounded-[6px] border p-3.5 text-[13px] flex items-start gap-2.5 ${
-          activeIssues.length === 0
-            ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950'
-            : 'bg-amber-50/70 border-amber-200 text-amber-950'
-        }`}
-      >
-        {activeIssues.length === 0 ? (
-          <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
-        ) : (
-          <AlertTriangle className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
-        )}
-        <div className="space-y-1">
+      <div className="rounded-[6px] border border-[#e2e8f0] bg-white p-3.5 text-[13px] text-[#0f172a] flex items-start gap-2.5">
+        <Info className="w-4 h-4 text-[#0284c7] shrink-0 mt-0.5" />
+        <div className="flex-1 space-y-1">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-[#64748b]">
+              Simulation State
+            </span>
+            <span
+              className={`px-2 py-0.5 rounded text-[11px] font-medium border ${
+                activeIssues.length === 0
+                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                  : 'bg-slate-100 text-slate-700 border-slate-200'
+              }`}
+            >
+              {activeIssues.length === 0 ? 'Nominal' : 'Fault Active'}
+            </span>
+          </div>
           {activeIssues.length === 0 ? (
             <p>
               <strong>All sensors healthy:</strong> Both Conventional Navigation and ResilientNav track the planned path closely.
