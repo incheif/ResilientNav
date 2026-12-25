@@ -128,7 +128,8 @@ export default function DiagnosticsStrip({ health, activeMode }) {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
         {sensors.map((sensor) => {
           const score = sensor.data.score;
-          const status = sensor.data.status;
+          const isUnavailable = score === null || score === undefined;
+          const status = isUnavailable ? 'UNAVAILABLE' : sensor.data.status;
           const covScale = sensor.data.covScale;
 
           return (
@@ -161,14 +162,14 @@ export default function DiagnosticsStrip({ health, activeMode }) {
                 <div className="flex justify-between items-baseline text-xs">
                   <span className="text-slate-600">Health Index (0 – 1):</span>
                   <span className="text-base font-bold text-slate-900 font-mono">
-                    {score.toFixed(2)}
+                    {isUnavailable ? 'Unavailable' : score.toFixed(2)}
                   </span>
                 </div>
 
                 <div className="w-full bg-slate-200 h-2.5 rounded-full overflow-hidden border border-slate-200">
                   <div
-                    className={`h-full transition-all duration-300 ${getBarColor(score)}`}
-                    style={{ width: `${Math.min(100, Math.max(4, score * 100))}%` }}
+                    className={`h-full transition-all duration-300 ${isUnavailable ? 'bg-slate-400' : getBarColor(score)}`}
+                    style={{ width: isUnavailable ? '0%' : `${Math.min(100, Math.max(4, score * 100))}%` }}
                   />
                 </div>
 
@@ -183,12 +184,18 @@ export default function DiagnosticsStrip({ health, activeMode }) {
                   <span className="text-slate-600 font-medium">
                     R_cov Multiplier:
                   </span>
-                  <span className={`text-sm font-bold font-mono ${covScale > 10 ? 'text-amber-700' : 'text-sky-700'}`}>
-                    {activeMode === 'conventional' ? '×1.0 (Fixed)' : covScale === Infinity ? 'GATED OUT (∞)' : `×${covScale > 999 ? '>1000' : covScale.toFixed(1)}`}
+                  <span className={`text-sm font-bold font-mono ${!isUnavailable && covScale > 10 ? 'text-amber-700' : 'text-sky-700'}`}>
+                    {isUnavailable
+                      ? 'Unavailable'
+                      : activeMode === 'conventional'
+                      ? '×1.0 (Fixed)'
+                      : covScale === Infinity
+                      ? 'GATED OUT (∞)'
+                      : `×${covScale > 999 ? '>1000' : covScale.toFixed(1)}`}
                   </span>
                 </div>
                 <div className="text-[11px] text-slate-500 italic">
-                  {getInterpretation(score, sensor.id)}
+                  {isUnavailable ? 'Waiting for ROS 2 /sensor_health topic.' : getInterpretation(score, sensor.id)}
                 </div>
               </div>
 

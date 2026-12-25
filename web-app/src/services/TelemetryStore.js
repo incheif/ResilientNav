@@ -1,4 +1,4 @@
-import { DATA_SOURCE_MODES, createEmptySnapshot } from '../types/telemetry';
+import { DATA_SOURCE_MODES, createEmptySnapshot } from '../types/telemetry.js';
 
 /**
  * High-frequency mutable store for 3D rendering + throttled subscriber notifications for React UI.

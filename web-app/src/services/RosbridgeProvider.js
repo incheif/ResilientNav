@@ -13,9 +13,10 @@ function quaternionToYaw(q) {
  * Strictly isolated from DemoDataProvider; never fabricates telemetry.
  */
 export class RosbridgeProvider {
-  constructor(store, url = 'ws://localhost:9090') {
+  constructor(store, url = 'ws://localhost:9090', onServiceResult = null) {
     this.store = store;
     this.url = url;
+    this.onServiceResult = onServiceResult;
     this.ws = null;
     this.isActive = false;
     this._reconnectTimer = null;
@@ -104,12 +105,10 @@ export class RosbridgeProvider {
         if (msg.op === 'publish') {
           this._handleTopicMessage(msg.topic, msg.msg);
         } else if (msg.op === 'service_response') {
-          const ok = msg.result && msg.values?.success;
-          this.store.addLog(
-            ok ? 'INFO' : 'WARN',
-            'FAULT_SVC',
-            msg.values?.message || `Service ${msg.service} responded (${ok})`
-          );
+          const ok = Boolean(msg.result && msg.values?.success);
+          const message = msg.values?.message || `Service ${msg.service} responded (${ok ? 'ok' : 'failed'})`;
+          this.store.addLog(ok ? 'INFO' : 'WARN', 'FAULT_SVC', message);
+          this.onServiceResult?.({ ok, message });
         }
       } catch {
         // Ignore malformed frames
@@ -233,12 +232,8 @@ export class RosbridgeProvider {
         },
       });
     } else if (topic === '/odom') {
-      const p = payload.pose?.pose?.position || {};
-      const trajConv = [...(prev.trajectories.conventional || []).slice(-300), { x: p.x ?? 0, y: p.y ?? 0 }];
-      this.store.updateSnapshot({
-        topics,
-        trajectories: { ...prev.trajectories, conventional: trajConv },
-      });
+      // Raw /odom is wheel odometry, not conventional EKF output
+      this.store.updateSnapshot({ topics });
     } else if (topic === '/scan') {
       this.store.updateSnapshot({
         topics,

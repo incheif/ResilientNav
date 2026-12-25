@@ -256,8 +256,10 @@ export default function SideBySideComparison({ onSnapshotUpdate }) {
 
   const [isRunning, setIsRunning] = useState(true);
   const [selectedPreset, setSelectedPreset] = useState('E5');
-  const [faults, setFaults] = useState({ ...COMPARISON_PRESETS[1].faults });
+  const [faults, setFaults] = useState({ ...COMPARISON_PRESETS[4].faults });
   const [severity, setSeverity] = useState(1.0);
+  const [seed, setSeed] = useState(42);
+  const [rightMode, setRightMode] = useState('adaptive');
   const [snap, setSnap] = useState(() => engineRef.current.getSnapshot());
   const [showMetricHelp, setShowMetricHelp] = useState(false);
 
@@ -307,6 +309,21 @@ export default function SideBySideComparison({ onSnapshotUpdate }) {
     setSelectedPreset('E0');
     setFaults(clean);
     engineRef.current.restoreSensors();
+    setSnap(engineRef.current.getSnapshot());
+  };
+
+  const handleChangeSeed = (nextSeed) => {
+    setSeed(nextSeed);
+    engineRef.current.setSeed(nextSeed);
+    engineRef.current.setFaults(faults, severity);
+    setSnap(engineRef.current.getSnapshot());
+  };
+
+  const handleChangeRightMode = (mode) => {
+    setRightMode(mode);
+    engineRef.current.setRightMode(mode);
+    engineRef.current.reset();
+    engineRef.current.setFaults(faults, severity);
     setSnap(engineRef.current.getSnapshot());
   };
 
@@ -373,10 +390,22 @@ export default function SideBySideComparison({ onSnapshotUpdate }) {
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>Restore Sensors</span>
             </button>
+            <select
+              id="cmp-seed"
+              name="seed"
+              value={seed}
+              onChange={(e) => handleChangeSeed(Number(e.target.value))}
+              className="px-2 py-1.5 rounded-[4px] border border-[#cbd5e1] bg-white text-[12px] font-mono text-[#0f172a]"
+              aria-label="Random Seed"
+            >
+              <option value={42}>Seed 42</option>
+              <option value={43}>Seed 43</option>
+              <option value={44}>Seed 44</option>
+            </select>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2">
           {COMPARISON_PRESETS.map((p) => {
             const active = selectedPreset === p.id;
             return (
@@ -441,15 +470,30 @@ export default function SideBySideComparison({ onSnapshotUpdate }) {
           </div>
         </div>
 
-        {/* Right: ResilientNav */}
+        {/* Right: ResilientNav / Exclusion */}
         <div className="bg-white rounded-[6px] border border-[#e2e8f0] p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h3 className="text-[16px] font-bold text-[#0f172a]">
-                ResilientNav
-              </h3>
+              <div className="flex items-center gap-2">
+                <h3 className="text-[16px] font-bold text-[#0f172a]">
+                  {rightMode === 'adaptive' ? 'ResilientNav (Adaptive)' : 'Hard Exclusion'}
+                </h3>
+                <select
+                  id="cmp-right-mode"
+                  name="right_mode"
+                  value={rightMode}
+                  onChange={(e) => handleChangeRightMode(e.target.value)}
+                  className="text-[11px] px-1.5 py-0.5 rounded border border-[#cbd5e1] bg-[#f8fafc] text-[#0f172a]"
+                  aria-label="Comparison Mode"
+                >
+                  <option value="adaptive">Adaptive</option>
+                  <option value="exclusion">Exclusion</option>
+                </select>
+              </div>
               <p className="text-[12px] text-[#64748b]">
-                Health-aware adaptive measurement covariance
+                {rightMode === 'adaptive'
+                  ? 'Health-aware adaptive measurement covariance'
+                  : 'Rejects sensor updates when health falls below 20%'}
               </p>
             </div>
             <span className={`px-2 py-0.5 rounded text-[11px] font-medium border ${resilStatus.cls}`}>
@@ -504,7 +548,7 @@ export default function SideBySideComparison({ onSnapshotUpdate }) {
           </span>
         </div>
         <span className="text-[11px] font-mono text-[#64748b]">
-          Illustrative Browser Simulation (t = {snap.t.toFixed(1)}s)
+          Illustrative Browser Simulation (paired seed {seed}, t = {snap.t.toFixed(1)}s)
         </span>
       </div>
 

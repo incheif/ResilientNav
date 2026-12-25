@@ -89,12 +89,19 @@ export default function ScenarioSelector({
   selectedScenario,
   onSelectScenario,
   faults,
-  onChangeFault
+  onChangeFault,
+  disabled = false,
+  disabledReason = '',
 }) {
   const currentSc = SCENARIOS.find(s => s.id === selectedScenario) || SCENARIOS[0];
 
   return (
-    <div className="bg-white rounded-lg border border-slate-200 p-4 space-y-3.5 shadow-sm">
+    <div className={`bg-white rounded-lg border border-slate-200 p-4 space-y-3.5 shadow-sm ${disabled ? 'opacity-60' : ''}`}>
+      {disabled && disabledReason && (
+        <div className="p-2.5 rounded bg-amber-50 border border-amber-200 text-xs text-amber-900">
+          {disabledReason}
+        </div>
+      )}
       
       {/* Title */}
       <div className="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -132,6 +139,7 @@ export default function ScenarioSelector({
             return (
               <button
                 key={sc.id}
+                disabled={disabled}
                 onClick={() => onSelectScenario(sc.id)}
                 className={`text-left p-3 rounded-lg transition-all border font-mono ${
                   isSelected
@@ -205,6 +213,7 @@ export default function ScenarioSelector({
             <input
               id="fault-wheel-slip"
               name="wheel_slip"
+              disabled={disabled}
               type="range"
               min="0"
               max="0.8"
@@ -227,6 +236,7 @@ export default function ScenarioSelector({
             <input
               id="fault-lidar-dropout"
               name="lidar_dropout"
+              disabled={disabled}
               type="range"
               min="0"
               max="1.0"
@@ -249,6 +259,7 @@ export default function ScenarioSelector({
             <input
               id="fault-imu-drift"
               name="imu_drift"
+              disabled={disabled}
               type="range"
               min="0"
               max="0.05"

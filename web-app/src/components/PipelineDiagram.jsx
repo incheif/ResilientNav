@@ -201,10 +201,48 @@ export default function PipelineDiagram({ health }) {
               </p>
               <p>
                 <strong>ROS 2 Node Audit:</strong>{' '}
-                <code className="font-mono">adaptive_fusion_node.py</code> subscribes to <code className="font-mono">/sensor_health</code>, <code className="font-mono">/odom</code>, and <code className="font-mono">/imu/data</code>, publishing <code className="font-mono">/odom_adaptive</code> and <code className="font-mono">/imu/data_adaptive</code>.
+                <code className="font-mono">adaptive_fusion_node.py</code> subscribes to <code className="font-mono">/sensor_health</code>, <code className="font-mono">/odom</code>, and <code className="font-mono">/imu/data</code>, publishing <code className="font-mono">/odom_adaptive</code> and <code className="font-mono">/imu/data_adaptive</code>, which are wired into <code className="font-mono">ekf_adaptive.yaml</code> and <code className="font-mono">ekf_exclusion.yaml</code>.
               </p>
             </div>
           )}
+        </div>
+      </div>
+
+      {/* Component Implementation Status */}
+      <div className="bg-white rounded-[6px] border border-[#e2e8f0] p-4 sm:p-5 space-y-3">
+        <h3 className="text-[14px] font-bold text-[#0f172a]">
+          Implementation Status
+        </h3>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-[12px]">
+          <div className="p-3 rounded bg-[#f8fafc] border border-[#e2e8f0] space-y-1.5">
+            <span className="inline-block px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-50 text-emerald-800 border border-emerald-200">
+              Implemented
+            </span>
+            <ul className="list-disc pl-4 text-[#334155] space-y-1">
+              <li>Fault injection nodes with temporal schedules (<code className="font-mono">resilientnav_fault_injection</code>)</li>
+              <li>EMA health scoring &amp; timestamp watchdogs (<code className="font-mono">resilientnav_sensor_health</code>)</li>
+              <li>Odometry &amp; IMU covariance scaling (<code className="font-mono">resilientnav_adaptive_fusion</code>)</li>
+              <li>Explicit EKF configs &amp; unified launch (<code className="font-mono">resilientnav_system.launch.py</code>)</li>
+            </ul>
+          </div>
+          <div className="p-3 rounded bg-[#f8fafc] border border-[#e2e8f0] space-y-1.5">
+            <span className="inline-block px-2 py-0.5 rounded text-[11px] font-medium bg-amber-50 text-amber-800 border border-amber-200">
+              Partially Integrated
+            </span>
+            <ul className="list-disc pl-4 text-[#334155] space-y-1">
+              <li>Gazebo Harmonic multi-seed benchmark harness (<code className="font-mono">gazebo_harness.py</code> built; Ubuntu/Gazebo runs pending)</li>
+              <li>Live <code className="font-mono">rosbridge_websocket</code> Workstation telemetry (awaiting live ROS 2 host run)</li>
+            </ul>
+          </div>
+          <div className="p-3 rounded bg-[#f8fafc] border border-[#e2e8f0] space-y-1.5">
+            <span className="inline-block px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200">
+              Planned
+            </span>
+            <ul className="list-disc pl-4 text-[#334155] space-y-1">
+              <li>Adaptive 2D LiDAR (<code className="font-mono">/scan</code>) covariance conditioning in <code className="font-mono">adaptive_fusion_node.py</code> and SLAM Toolbox</li>
+              <li>Automated Gazebo contact-sensor collision logging</li>
+            </ul>
+          </div>
         </div>
       </div>
     </div>

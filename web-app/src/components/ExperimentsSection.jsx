@@ -97,10 +97,10 @@ export default function ExperimentsSection() {
         <div className="bg-white rounded-[6px] border border-[#e2e8f0] p-3.5 space-y-1">
           <div className="font-semibold text-[#0f172a] flex items-center gap-1.5">
             <CheckCircle2 className="w-3.5 h-3.5 text-[#475569]" />
-            <span>3. Live ROS 2 / Gazebo Audit</span>
+            <span>3. Live ROS 2 / Gazebo Status</span>
           </div>
           <p className="text-[#475569] leading-relaxed">
-            <code className="font-mono">adaptive_fusion_node.py</code> adapts <code className="font-mono">/odom</code> &amp; <code className="font-mono">/imu/data</code>. <code className="font-mono">ekf.yaml</code> topic remapping and adaptive <code className="font-mono">/scan</code> handling are not yet integrated.
+            <code className="font-mono">ekf_adaptive.yaml</code>, <code className="font-mono">ekf_exclusion.yaml</code>, and <code className="font-mono">gazebo_harness.py</code> are implemented. Gazebo execution is <code className="font-mono">PENDING_GAZEBO_EXECUTION</code> on an Ubuntu/ROS 2 host, and adaptive <code className="font-mono">/scan</code> conditioning remains planned.
           </p>
         </div>
       </div>

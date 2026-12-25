@@ -1,6 +1,7 @@
 import numpy as np
 from nav_msgs.msg import Odometry
 
+
 class OdometryFaultInjector:
     def __init__(self, rng: np.random.Generator):
         self.rng = rng
@@ -8,8 +9,8 @@ class OdometryFaultInjector:
         self.drift_y = 0.0
 
     def apply_wheel_slip(self, odom: Odometry, slip_factor: float) -> Odometry:
-        """Simulate drive wheel slip by under-reporting linear speed."""
-        odom.twist.twist.linear.x *= max(0.0, 1.0 - slip_factor)
+        """Simulate drive wheel slip by over-reporting wheel speed relative to ground motion."""
+        odom.twist.twist.linear.x *= 1.0 + max(0.0, slip_factor)
         return odom
 
     def apply_noise(self, odom: Odometry, linear_std: float, angular_std: float) -> Odometry:

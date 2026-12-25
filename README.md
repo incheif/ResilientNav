@@ -2,36 +2,64 @@
 
 Sensor-failure-aware localisation and navigation in ROS 2.
 
-## Overview
+## Project Objective
 
-Mobile robots typically fuse wheel odometry, IMU, and 2D LiDAR measurements inside an Extended Kalman Filter (EKF) with fixed measurement covariance. When wheels slip, laser packets drop out, or a gyroscope drifts, a fixed-covariance filter continues to trust those readings, which can cause localisation drift and navigation failures.
+ResilientNav investigates how mobile robots can detect degraded sensor streams at runtime and adjust measurement covariance before Extended Kalman Filter (EKF) fusion, rather than relying on fixed covariance matrices or abrupt sensor cutoffs.
 
-ResilientNav monitors sensor reliability in real time and adjusts how much each measurement influences the robot's position estimate.
+## Research Question
 
-## Architecture and Implementation Status
+When wheel odometry, IMU, or 2D LiDAR streams experience intermittent or progressive faults (wheel slip, beam dropout, packet loss, gyro bias, or thermal drift), how does polynomial covariance scaling compare against fixed-covariance EKF and hard threshold exclusion in localisation accuracy, recovery time, and navigation stability?
 
-- **Simulation (`ros2_ws/src/resilientnav_simulation`)**: Gazebo Harmonic differential-drive robot (`resilientnav_description`) with 2D LiDAR, IMU, and wheel odometry.
-- **Fault Injection (`ros2_ws/src/resilientnav_fault_injection`)**: Configurable Gaussian noise, packet dropout, gyro bias/drift, and wheel slip nodes.
-- **Health Monitoring (`ros2_ws/src/resilientnav_sensor_health`)**: Computes per-sensor health scores in `[0, 1]` using valid beam ratios, kinematic wheel-vs-IMU disparity, and innovation checks, smoothed with an Exponential Moving Average (EMA).
-- **Adaptive Covariance (`ros2_ws/src/resilientnav_adaptive_fusion`)**: Scales covariance matrices for wheel odometry (`/odom` to `/odom_adaptive`) and IMU (`/imu/data` to `/imu/data_adaptive`) using `S_k = 1.0 + 50.0 * (1.0 - H_k)^2`, with gating below `H_k = 0.20`.
-- **Navigation (`ros2_ws/src/resilientnav_navigation`)**: Nav2, SLAM Toolbox, and `robot_localization` EKF configurations. Note: `config/ekf.yaml` and `launch/localization.launch.py` currently subscribe to `/odom` and `/imu/data`, so topic remapping is required for the EKF to consume `/odom_adaptive` and `/imu/data_adaptive`. Adaptive LiDAR (`/scan`) covariance conditioning is not yet integrated into `adaptive_fusion_node.py` or SLAM Toolbox.
-- **Synthetic Runner (`ros2_ws/src/resilientnav_experiments`)**: Deterministic Python script (`experiment_runner.py`) that generates `results/processed/experiment_results.csv` across scenarios E0 to E9 using predefined attenuation factors. These CSV figures are synthetic model outputs rather than Gazebo physics trials.
-- **Web Interface (`web-app`)**: Interactive side-by-side browser demonstration (Conventional Navigation vs. ResilientNav), animated architecture pipeline, synthetic runner audit table, and Three.js Research Workstation (`rosbridge_websocket` support for live ROS 2 telemetry).
+## System Architecture
 
-## Workspace Structure
+- **Simulation (`ros2_ws/src/resilientnav_simulation`, `resilientnav_description`)**: Gazebo Harmonic differential-drive robot with 2D LiDAR, 6-axis IMU, and wheel odometry.
+- **Fault Injection (`ros2_ws/src/resilientnav_fault_injection`)**: Configurable Gaussian noise, individual beam dropout (`beam_dropout`), complete packet loss (`packet_dropout`), gyro bias/drift, wheel slip (`wheel_slip`), and timed `fault_schedule_json` fault/recovery schedules.
+- **Health Monitoring (`ros2_ws/src/resilientnav_sensor_health`)**: Computes per-sensor health scores in `[0, 1]` using scan return ratios, acceleration/gyro plausibility, symmetric yaw-rate disparity checks, EMA smoothing (`alpha = 0.20`), and timestamp-based stale-stream watchdogs.
+- **Adaptive Covariance (`ros2_ws/src/resilientnav_adaptive_fusion`)**: Scales covariance matrices for wheel odometry (`/odom` to `/odom_adaptive`) and IMU (`/imu/data` to `/imu/data_adaptive`) using `S_k = 1.0 + 50.0 * (1.0 - H_k)^2`, with `1e6` penalty in adaptive mode or `inf` message rejection in exclusion mode below `H_k = 0.20`, while preserving REP-145 unavailable field sentinels (`cov[0] < 0`).
+- **Navigation (`ros2_ws/src/resilientnav_navigation`)**: Explicit EKF configurations (`ekf_conventional.yaml`, `ekf_adaptive.yaml`, `ekf_exclusion.yaml`), Nav2, SLAM Toolbox, and unified launch (`resilientnav_system.launch.py`).
+- **Experimental Harness (`ros2_ws/src/resilientnav_experiments`)**:
+  - `gazebo_harness.py`: Paired-seed ROS 2 / Gazebo benchmark harness recording independent ground truth and EKF estimates to compute ATE RMSE, max error, yaw RMSE, navigation success, collisions, detection latency, recovery time, completion time, and CPU overhead.
+  - `experiment_runner.py`: Deterministic synthetic model (educational only; not Gazebo validation).
+- **Web Interface (`web-app`)**: Side-by-side 2D EKF browser demonstration (Conventional vs. Adaptive / Exclusion), architecture diagram with implementation status, synthetic runner audit table, and Research Workstation with configurable `rosbridge_websocket` support.
 
-- `ros2_ws/src/resilientnav_interfaces`: Custom messages and services
-- `ros2_ws/src/resilientnav_description`: URDF/Xacro robot model
-- `ros2_ws/src/resilientnav_simulation`: Gazebo Harmonic world, bridge, and launch files
-- `ros2_ws/src/resilientnav_fault_injection`: Sensor fault injection nodes
-- `ros2_ws/src/resilientnav_sensor_health`: Sensor health monitoring nodes
-- `ros2_ws/src/resilientnav_adaptive_fusion`: Adaptive covariance conditioning node
-- `ros2_ws/src/resilientnav_navigation`: EKF, Nav2, and SLAM Toolbox configurations
-- `ros2_ws/src/resilientnav_experiments`: Synthetic experiment runner and metric helpers
-- `web-app`: React and Three.js web interface
+## Implementation Status
 
-## Requirements
+- **Implemented:** Fault injection with temporal schedules, sensor health evaluators with stale-stream watchdogs, odometry/IMU covariance adaptation, explicit conventional/adaptive/exclusion EKF configurations, unified launch file, `gazebo_harness.py` metric pipeline, and the React/Three.js web interface.
+- **Partially Integrated:** Gazebo Harmonic multi-seed execution (infrastructure implemented; Gazebo runs marked `PENDING_GAZEBO_EXECUTION` outside an Ubuntu 24.04 + ROS 2 Jazzy host).
+- **Planned:** Adaptive 2D LiDAR (`/scan`) covariance conditioning inside `adaptive_fusion_node.py` and SLAM Toolbox, and automated Gazebo contact-sensor collision counting.
 
-- ROS 2 Jazzy (Ubuntu 24.04) and Gazebo Harmonic for the robotics stack
-- Python 3.12+ with `numpy`, `scipy`, `matplotlib`, `pytest`
-- Node.js 18+ for `web-app`
+## Reproducible Installation
+
+### ROS 2 Jazzy (Ubuntu 24.04)
+
+```bash
+cd ros2_ws
+colcon build --symlink-install
+source install/setup.bash
+ros2 launch resilientnav_navigation resilientnav_system.launch.py fusion_mode:=adaptive
+```
+
+### Web Interface (Node.js 18+)
+
+```bash
+cd web-app
+npm install
+npm run dev
+```
+
+## Experiment Methodology
+
+Paired trials are defined in `gazebo_harness.py` (`GAZEBO_SCENARIOS`, E0 to E9) using identical initial poses, arena obstacles, `fault_schedule_json` timelines, and paired random seeds (`42, 43, 44`) across `conventional`, `adaptive`, and `exclusion` modes.
+
+## Verified Results and Known Limitations
+
+- Python unit tests verify covariance sentinel preservation, zero-diagonal flooring, metric calculations, timestamp alignment, and trial evaluation logic.
+- Full ROS 2 integration tests (`rclpy`, `sensor_msgs`, `robot_localization`) and Gazebo Harmonic benchmark runs have **not** been executed on the Windows development host and remain `PENDING_GAZEBO_EXECUTION` on Ubuntu 24.04.
+- `results/processed/experiment_results.csv` was produced by the deterministic synthetic script `experiment_runner.py` and must not be interpreted as empirical Gazebo evidence.
+- Adaptive LiDAR (`/scan`) covariance conditioning is not yet implemented; only `/odom` and `/imu/data` are conditioned by `adaptive_fusion_node.py`.
+
+## Future Work
+
+1. Execute paired multi-seed Gazebo Harmonic trials via `gazebo_harness.py` on Ubuntu 24.04 and publish recorded ROS 2 bag/CSV outputs.
+2. Integrate adaptive scan-matching uncertainty conditioning for `/scan` with SLAM Toolbox.
+3. Add Gazebo contact-sensor collision tracking into the automated trial recorder.
