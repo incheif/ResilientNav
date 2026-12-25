@@ -362,8 +362,8 @@ export class ComparisonSimEngine {
     const f02 = -dy;
     const f12 = dx;
 
-    const qOdom = odomRejected ? 0.25 : 0.002 * covScale.odom;
-    const qImu = imuRejected ? 0.15 : 0.0015 * covScale.imu;
+    const qOdom = odomRejected ? 0.25 : 0.00006 * covScale.odom;
+    const qImu = imuRejected ? 0.15 : 0.00006 * covScale.imu;
 
     // F * P * F^T + Q (3x3 unrolled)
     const p00 = P[0] + f02 * P[6] + f02 * (P[2] + f02 * P[8]) + qOdom;
@@ -384,8 +384,8 @@ export class ComparisonSimEngine {
       const zy = nav.truePose.y + noise.lidarNy * lidarNoiseStd;
       const zyaw = wrapAngle(nav.truePose.yaw + noise.lidarNyaw * 0.04 * (1 + f.lidar_noise * 4));
 
-      const rLidarPos = 0.06 * covScale.lidar * (1.0 + f.lidar_noise * 4.0);
-      const rLidarYaw = 0.04 * covScale.lidar * (1.0 + f.lidar_noise * 4.0);
+      const rLidarPos = 0.12 * covScale.lidar * (1.0 + f.lidar_noise * 4.0);
+      const rLidarYaw = 0.08 * covScale.lidar * (1.0 + f.lidar_noise * 4.0);
 
       // Sequential scalar Kalman updates for H = I_3
       const kx = nav.P[0] / (nav.P[0] + rLidarPos);
