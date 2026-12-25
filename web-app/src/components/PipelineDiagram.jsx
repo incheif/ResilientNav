@@ -112,7 +112,7 @@ export default function PipelineDiagram({ health }) {
             Sensor Health vs. Covariance Inflation (Live from Comparison)
           </h3>
           <p className="text-[13px] text-[#475569]">
-            As a sensor&apos;s health drops, its covariance multiplier rises—telling the EKF to give those measurements less influence.
+            As a sensor&apos;s health drops, its covariance multiplier rises, reducing the influence of those measurements in the EKF.
           </p>
         </div>
 
@@ -197,7 +197,7 @@ export default function PipelineDiagram({ health }) {
                 <code className="font-mono bg-white px-1.5 py-0.5 rounded border border-[#e2e8f0]">
                   S_k = 1.0 + α_scale · (1.0 - H_k)^β
                 </code>{' '}
-                (and gated when H_k &lt; 0.20).
+                (with α_scale = 50.0, β = 2.0, and gated when H_k &lt; 0.20).
               </p>
               <p>
                 <strong>ROS 2 Node Audit:</strong>{' '}

@@ -51,10 +51,10 @@ const SCENARIOS = [
     id: 'E5',
     name: 'E5: Wheel Slip (Traction Loss)',
     category: 'Odometry',
-    shortDesc: '50% wheel slippage (wheels spin without moving robot forward).',
-    fullCause: 'Robot encounters wet vinyl flooring, slick oil, or steep ramp.',
-    convImpact: 'CRITICAL: Conventional EKF predicts huge false forward travel (+0.177m error).',
-    adaptResponse: '72.4% ACCURACY WIN: Slip disparity detected; R_odom scaled ×11.6 to prevent overshoot!'
+    shortDesc: '50% wheel slippage (wheels spin faster than the robot moves).',
+    fullCause: 'Robot encounters wet vinyl flooring, slick oil, or a steep ramp.',
+    convImpact: 'Conventional EKF predicts false forward travel because wheel speed is over-reported.',
+    adaptResponse: 'Slip disparity reduces odom health; R_odom scales up to limit overshoot.'
   },
   {
     id: 'E7',
@@ -70,18 +70,18 @@ const SCENARIOS = [
     name: 'E8: Simultaneous Multi-Fault',
     category: 'Multi-Sensor',
     shortDesc: 'Wheel slip (40%) + LiDAR dropout (30%) + IMU bias (0.10 rad/s).',
-    fullCause: 'Severe environmental hazard: rough terrain, dust storm, and cold start.',
-    convImpact: 'Conventional system undergoes multi-axis filter divergence.',
-    adaptResponse: 'Multi-sensor adaptive weighting balances remaining valid cues (69.0% accuracy win).'
+    fullCause: 'Rough terrain, dust, and uncalibrated gyro bias occurring together.',
+    convImpact: 'Conventional filter experiences multi-axis drift.',
+    adaptResponse: 'Adaptive weighting balances the remaining valid cues.'
   },
   {
     id: 'E9',
     name: 'E9: Intermittent Recovery Cycle',
     category: 'Recovery',
     shortDesc: 'Periodic sensor degradation followed by health restoration.',
-    fullCause: 'Intermittent loose cabling or driving through repeating puddle/dry zones.',
-    convImpact: 'Conventional systems experience violent filter shocks.',
-    adaptResponse: 'Smooth asymmetric hysteresis restores trust without oscillatory chatter (61.5% win).'
+    fullCause: 'Intermittent loose cabling or alternating wet and dry floor zones.',
+    convImpact: 'Conventional systems experience abrupt filter shocks.',
+    adaptResponse: 'EMA smoothing restores trust gradually without oscillatory chatter.'
   }
 ];
 

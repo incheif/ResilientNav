@@ -115,11 +115,11 @@ export default function DiagnosticsStrip({ health, activeMode }) {
             </code>
           </p>
           <p>
-            <strong>2. Dynamic Covariance Multiplier:</strong> In conventional EKF, measurement covariance \(R\) is constant. In ResilientNav, \(R\) is dynamically conditioned:
+            <strong>2. Dynamic Covariance Multiplier:</strong> In conventional EKF, measurement covariance \(R\) is constant. In ResilientNav, \(R\) is scaled by:
             <code className="block mt-1 p-2 rounded bg-white text-sky-800 font-mono text-xs border border-slate-200">
-              R_adaptive = R_nominal × S_k,   where S_k = 1.0 + β · (1.0 - H_k)²
+              R_adaptive = R_nominal × S_k,   where S_k = 1.0 + α_scale · (1.0 - H_k)^β  (α_scale = 50.0, β = 2.0)
             </code>
-            When \(H_k \to 1.0\), \(S_k = 1.0\) (full nominal trust). As \(H_k\) drops toward 0.20, \(S_k\) inflates up to \(50\times\) or \(1000\times\), safely downweighting degraded data without matrix singularity.
+            When \(H_k \to 1.0\), \(S_k = 1.0\) (full nominal trust). As \(H_k\) drops toward 0.20, \(S_k\) inflates up to \(33\times\) (and gates at \(10^6\times\) below 0.20), reducing the influence of degraded readings.
           </p>
         </div>
       )}

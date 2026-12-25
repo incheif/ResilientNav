@@ -14,10 +14,12 @@ const RAIL_SECTIONS = [
 
 export default function HomeView({ onOpenWorkstation }) {
   const [activeSection, setActiveSection] = useState('overview');
+  const [showRail, setShowRail] = useState(false);
   const [comparisonSnap, setComparisonSnap] = useState(null);
 
   useEffect(() => {
     const onScroll = () => {
+      setShowRail(window.scrollY > 120);
       const scrollY = window.scrollY + 180;
       for (let i = RAIL_SECTIONS.length - 1; i >= 0; i--) {
         const el = document.getElementById(RAIL_SECTIONS[i].id);
@@ -34,12 +36,14 @@ export default function HomeView({ onOpenWorkstation }) {
 
   return (
     <div className="bg-[#f9f9f9] text-[#333333] min-h-screen">
-      {/* Left Scroll-Spy Menu */}
+      {/* Compact Left Scroll-Spy Menu (appears when scrolling) */}
       <nav
         aria-label="Page sections"
-        className="hidden lg:flex flex-col fixed left-5 top-1/2 -translate-y-1/2 w-[184px] z-20"
+        className={`hidden xl:flex flex-col fixed left-4 top-1/2 -translate-y-1/2 w-[144px] z-20 transition-all duration-200 ${
+          showRail ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-2 pointer-events-none'
+        }`}
       >
-        <div className="text-[11px] font-mono uppercase tracking-wider text-[#64748b] mb-2 pl-3">
+        <div className="text-[10px] font-mono uppercase tracking-wider text-[#64748b] mb-1.5 pl-2.5">
           Contents
         </div>
         {RAIL_SECTIONS.map((sec) => {
@@ -48,31 +52,31 @@ export default function HomeView({ onOpenWorkstation }) {
             <a
               key={sec.id}
               href={`#${sec.id}`}
-              className={`text-[13px] leading-[1.4] py-1.5 pl-3 border-l-2 transition-colors ${
+              className={`text-[11.5px] leading-[1.35] py-1 pl-2.5 border-l-2 transition-colors ${
                 isActive
                   ? 'border-[#0f172a] text-[#0f172a] font-semibold'
                   : 'border-[#e2e8f0] text-[#64748b] hover:text-[#0f172a]'
               }`}
             >
-              <span className="mr-1.5 tabular-nums">{sec.num}</span>
+              <span className="mr-1 tabular-nums">{sec.num}</span>
               <span>{sec.label}</span>
             </a>
           );
         })}
 
-        <div className="mt-4 pt-3 pl-3 border-t border-[#e2e8f0]">
+        <div className="mt-2.5 pt-2 pl-2.5 border-t border-[#e2e8f0]">
           <button
             onClick={onOpenWorkstation}
-            className="inline-flex items-center gap-1 text-[13px] font-medium text-[#0f172a] underline underline-offset-[3px] hover:opacity-70"
+            className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#0f172a] underline underline-offset-[3px] hover:opacity-70"
           >
-            <span>Research Workstation</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
+            <span>Workstation</span>
+            <ArrowUpRight className="w-3 h-3" />
           </button>
         </div>
       </nav>
 
-      {/* Main Content */}
-      <main className="max-w-[1180px] mx-auto px-4 sm:px-6 lg:pl-[228px] lg:pr-10 pt-10 sm:pt-14 pb-20">
+      {/* Centered Main Content */}
+      <main className="max-w-[980px] mx-auto px-4 sm:px-6 pt-10 sm:pt-14 pb-20">
         {/* Header */}
         <header className="text-center max-w-[820px] mx-auto">
           <h1 className="text-[32px] sm:text-[42px] font-bold leading-[1.1] tracking-[-0.02em] text-[#0f172a] mb-3">
@@ -84,7 +88,15 @@ export default function HomeView({ onOpenWorkstation }) {
           </p>
 
           <p className="text-[15px] text-[#475569] mb-1">
-            Dhruv Gupta<sup>1</sup>
+            <a
+              href="https://the-dhruvgupta-portfolio.vercel.app/"
+              target="_blank"
+              rel="noreferrer"
+              className="hover:underline underline-offset-[3px]"
+            >
+              Dhruv Gupta
+            </a>
+            <sup>1</sup>
           </p>
           <p className="text-[13px] text-[#64748b] mb-5">
             <sup>1</sup>ROS 2 Jazzy &middot; Gazebo Harmonic &middot; Open-Source Research Project
@@ -126,17 +138,17 @@ export default function HomeView({ onOpenWorkstation }) {
               Overview: What problem are we solving?
             </h2>
             <p className="text-[16px] leading-[1.6] text-[#334155]">
-              Autonomous mobile robots rely on three primary sensors to know where they are: <strong>2D LiDAR</strong>{' '}
-              (matching laser scans against walls), an <strong>IMU</strong> (measuring rotation rate), and{' '}
-              <strong>wheel odometry</strong> (counting wheel turns). Standard ROS 2 localization fuses these inputs
-              using an Extended Kalman Filter (EKF) with fixed trust weights.
+              Autonomous mobile robots rely on three primary sensors to estimate their position: <strong>2D LiDAR</strong>{' '}
+              (matching laser scans against walls), an <strong>IMU</strong> (measuring angular velocity), and{' '}
+              <strong>wheel odometry</strong> (counting wheel rotations). Standard ROS 2 localisation fuses these inputs
+              using an Extended Kalman Filter (EKF) with fixed measurement covariance.
             </p>
             <p className="text-[16px] leading-[1.6] text-[#334155]">
-              When a sensor degrades—wheels slip on a wet floor, laser packets drop out, or an IMU drifts—a
-              fixed-covariance filter keeps trusting the corrupted readings. That causes <strong>localisation drift</strong>,{' '}
-              <strong>warped maps</strong>, and <strong>navigation collisions or failed goals</strong>.{' '}
-              <strong>ResilientNav</strong> is a fault-aware navigation architecture that monitors sensor health in real
-              time and dynamically adjusts its trust (measurement covariance) in each sensor before fusion.
+              When a sensor degrades, such as when wheels slip on a wet floor, laser packets drop out, or an IMU drifts,
+              a fixed-covariance filter keeps trusting those readings. That can cause <strong>localisation drift</strong>,{' '}
+              <strong>distorted maps</strong>, and <strong>navigation failures</strong>.{' '}
+              <strong>ResilientNav</strong> monitors sensor reliability in real time and adjusts each sensor&apos;s
+              measurement covariance before fusion.
             </p>
           </div>
         </section>
@@ -149,9 +161,9 @@ export default function HomeView({ onOpenWorkstation }) {
               Interactive comparison: Why does adaptive trust matter?
             </h2>
             <p className="text-[15px] leading-[1.55] text-[#475569]">
-              Both robots below start at the same pose in the same arena with the exact same planned path and faults.
-              Watch how <strong>Conventional Navigation</strong> (fixed covariance) diverges under faults compared to{' '}
-              <strong>ResilientNav</strong> (health-aware covariance scaling).
+              Both robots below start at the same pose in the same arena with the same planned path and fault conditions.
+              Compare how <strong>Conventional Navigation</strong> (fixed covariance) and <strong>ResilientNav</strong>{' '}
+              (health-aware covariance scaling) respond to identical sensor faults.
             </p>
           </div>
 
@@ -166,8 +178,8 @@ export default function HomeView({ onOpenWorkstation }) {
               Architecture: How does it work?
             </h2>
             <p className="text-[15px] leading-[1.55] text-[#475569]">
-              ResilientNav sits between raw sensor drivers and the state estimator, turning fault detection into smooth
-              covariance adjustments so healthy sensors guide the robot.
+              ResilientNav sits between the raw sensor drivers and the state estimator, turning fault checks into
+              covariance adjustments so more reliable sensors carry greater weight.
             </p>
           </div>
 
@@ -182,8 +194,8 @@ export default function HomeView({ onOpenWorkstation }) {
               Experiments: What have we actually demonstrated?
             </h2>
             <p className="text-[15px] leading-[1.55] text-[#475569]">
-              We clearly separate illustrative browser demonstrations, synthetic Python runner outputs, and the current
-              state of the ROS 2 / Gazebo integration.
+              We separate illustrative browser demonstrations, synthetic Python runner outputs, and the current state of
+              the ROS 2 and Gazebo integration.
             </p>
           </div>
 
@@ -212,6 +224,62 @@ export default function HomeView({ onOpenWorkstation }) {
             </button>
           </div>
         </section>
+        {/* Footer */}
+        <footer className="mt-14 pt-6 border-t border-[#e2e8f0] flex flex-col sm:flex-row items-center justify-between gap-3 text-[13px] text-[#64748b]">
+          <div>
+            ResilientNav &middot; Built by{' '}
+            <a
+              href="https://the-dhruvgupta-portfolio.vercel.app/"
+              target="_blank"
+              rel="noreferrer"
+              className="text-[#0f172a] font-medium hover:underline underline-offset-[3px]"
+            >
+              Dhruv Gupta
+            </a>
+          </div>
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[#0f172a]">
+            <a
+              href="https://the-dhruvgupta-portfolio.vercel.app/"
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-[3px] hover:opacity-70"
+            >
+              Portfolio
+            </a>
+            <a
+              href="https://github.com/incheif"
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-[3px] hover:opacity-70"
+            >
+              GitHub
+            </a>
+            <a
+              href="https://www.linkedin.com/in/dhruv-gupta45"
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-[3px] hover:opacity-70"
+            >
+              LinkedIn
+            </a>
+            <a
+              href="https://aero-live.onrender.com/"
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-[3px] hover:opacity-70"
+            >
+              AERO (Live)
+            </a>
+            <a
+              href="https://github.com/incheif/Aero"
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-[3px] hover:opacity-70"
+            >
+              AERO (Code)
+            </a>
+          </div>
+        </footer>
       </main>
     </div>
   );

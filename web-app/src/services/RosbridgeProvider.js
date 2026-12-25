@@ -10,7 +10,7 @@ function quaternionToYaw(q) {
 
 /**
  * Live ROS 2 WebSocket client speaking rosbridge_suite JSON protocol.
- * Strictly isolated from DemoDataProvider — never fabricates telemetry.
+ * Strictly isolated from DemoDataProvider; never fabricates telemetry.
  */
 export class RosbridgeProvider {
   constructor(store, url = 'ws://localhost:9090') {

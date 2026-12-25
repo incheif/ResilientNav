@@ -232,7 +232,7 @@ const METRIC_EXPLANATIONS = [
   },
   {
     name: 'Heading Error (deg)',
-    desc: 'Root-mean-square yaw angle error compared to the robot’s true orientation.',
+    desc: 'Root-mean-square yaw angle error compared to the robot’s true heading.',
   },
   {
     name: 'Goal Completion',
@@ -314,7 +314,7 @@ export default function SideBySideComparison({ onSnapshotUpdate }) {
   const activeIssues = [];
   if (faults.wheel_slip * severity > 0.05) {
     activeIssues.push(
-      `Wheel encoders are slipping (${Math.round(faults.wheel_slip * severity * 100)}%) — wheels spin faster than the robot actually moves.`
+      `Wheel encoders are slipping (${Math.round(faults.wheel_slip * severity * 100)}%), so the wheels spin faster than the robot actually moves.`
     );
   }
   if (faults.lidar_dropout * severity > 0.05 || faults.lidar_noise * severity > 0.05) {
@@ -437,7 +437,7 @@ export default function SideBySideComparison({ onSnapshotUpdate }) {
             </span>
           </div>
           <div className="text-[11px] text-[#64748b]">
-            Trust weights fixed at 100% — does not adapt to sensor health.
+            Trust weights fixed at 100%; does not adapt to sensor health.
           </div>
         </div>
 
@@ -724,10 +724,10 @@ export default function SideBySideComparison({ onSnapshotUpdate }) {
               <tr>
                 <td className="py-2 pr-3 font-sans font-medium text-[#0f172a]">Recovery Time (after restore)</td>
                 <td className="py-2 px-3">
-                  {snap.conventional.recoveryTime !== null ? `${snap.conventional.recoveryTime.toFixed(1)} s` : '—'}
+                  {snap.conventional.recoveryTime !== null ? `${snap.conventional.recoveryTime.toFixed(1)} s` : 'N/A'}
                 </td>
                 <td className="py-2 px-3">
-                  {snap.resilient.recoveryTime !== null ? `${snap.resilient.recoveryTime.toFixed(1)} s` : '—'}
+                  {snap.resilient.recoveryTime !== null ? `${snap.resilient.recoveryTime.toFixed(1)} s` : 'N/A'}
                 </td>
               </tr>
               <tr>

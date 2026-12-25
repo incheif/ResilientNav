@@ -65,7 +65,7 @@ export const COMPARISON_PRESETS = [
   {
     id: 'E7',
     label: 'Severe Blackout (Stress Test)',
-    description: '95% LiDAR loss + 70% wheel slip + IMU drift — stresses both estimators to failure.',
+    description: '95% LiDAR loss + 70% wheel slip + IMU drift, stressing both estimators.',
     faults: { wheel_slip: 0.7, lidar_dropout: 0.95, lidar_noise: 0.6, imu_bias: 0.18, imu_drift: 0.03 },
   },
 ];
@@ -239,7 +239,7 @@ export class ComparisonSimEngine {
   }
 
   _stepNavigator(nav, dt, f, covScale, isAdaptive) {
-    if (nav.goalReached) return;
+    if (nav.goalReached || nav.failed) return;
 
     // Controller steers using ESTIMATED pose toward current waypoint
     const target = PLANNED_PATH[nav.waypointIdx];
@@ -292,28 +292,33 @@ export class ComparisonSimEngine {
 
     // 2. Synthesize noisy/faulted sensor measurements
     // Wheel odometry over-reports velocity when wheels slip
-    const odomMeasuredV = cmdV * (1.0 + f.wheel_slip * 0.35) + (Math.random() - 0.5) * 0.02;
+    const odomMeasuredV = cmdV * (1.0 + f.wheel_slip * 0.5) + (Math.random() - 0.5) * 0.02;
     // IMU gyro suffers bias + accumulating drift
-    const imuMeasuredW = trueW + f.imu_bias + f.imu_drift * this.t * 0.35 + (Math.random() - 0.5) * 0.015;
-    // LiDAR scan-matching pose estimate (degrades with dropout & noise)
-    const lidarAvailable = Math.random() > f.lidar_dropout;
-    const lidarNoiseStd = 0.02 + f.lidar_noise * 0.35;
+    const imuMeasuredW = trueW + f.imu_bias + f.imu_drift * this.t * 0.45 + (Math.random() - 0.5) * 0.015;
+    // LiDAR scan-matching runs at ~10 Hz (every 2nd 50ms tick) and degrades with dropout & noise
+    const lidarTick = nav.sampleCount % 2 === 0;
+    const lidarAvailable = lidarTick && Math.random() > f.lidar_dropout;
+    const lidarNoiseStd = 0.02 + f.lidar_noise * 0.45;
     const lidarPoseX = nav.truePose.x + (Math.random() - 0.5) * 2 * lidarNoiseStd;
     const lidarPoseY = nav.truePose.y + (Math.random() - 0.5) * 2 * lidarNoiseStd;
     const lidarPoseYaw = wrapAngle(nav.truePose.yaw + (Math.random() - 0.5) * 0.08 * (1 + f.lidar_noise * 3));
 
     // 3. EKF-style weighted state update using inverse covariance weights (1 / R_k)
-    const wOdom = 1.0 / (0.05 * covScale.odom);
-    const wImu = 1.0 / (0.04 * covScale.imu);
-    const wLidar = lidarAvailable ? 1.0 / (0.06 * (isAdaptive ? Math.min(covScale.lidar, 40) : 1.0) * (1 + f.lidar_noise * 2)) : 0.0;
+    // Fixed-covariance EKF trusts high-rate odom/IMU strongly (R_nom = 0.01) vs slower scan matching (R_lidar = 0.25)
+    const wOdom = 1.0 / (0.01 * covScale.odom);
+    const wImu = 1.0 / (0.01 * covScale.imu);
+    const lidarCovScale = isAdaptive ? Math.min(covScale.lidar, 40) : 1.0;
+    const wLidar = lidarAvailable
+      ? 1.0 / (0.25 * lidarCovScale * (1.0 + f.lidar_noise * 4.0))
+      : 0.0;
 
     // Prediction from wheel odom + IMU
     const predYaw = wrapAngle(nav.estPose.yaw + imuMeasuredW * dt);
     const predX = nav.estPose.x + Math.cos(predYaw) * odomMeasuredV * dt;
     const predY = nav.estPose.y + Math.sin(predYaw) * odomMeasuredV * dt;
 
-    // Correction blend: LiDAR anchors global position when available,
-    // while adaptive mode shifts trust away from degraded odom/IMU
+    // Correction blend: when odom/IMU covariance inflates, LiDAR gain rises naturally;
+    // when LiDAR is noisy/dropped, both estimators rely on dead-reckoning
     const posDenom = wOdom + wLidar + 1e-6;
     const lidarPosGain = clamp(wLidar / posDenom, 0.0, 0.85);
     const yawDenom = wImu + wLidar + 1e-6;

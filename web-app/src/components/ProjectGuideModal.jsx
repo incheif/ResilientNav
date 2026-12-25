@@ -43,43 +43,43 @@ export default function ProjectGuideModal({ isOpen, onClose }) {
             <p className="text-sm text-slate-300">
               Autonomous mobile robots rely on multiple complementary sensors: <strong className="text-white">2D LiDAR</strong> (for laser scanning & map alignment), <strong className="text-white">6-Axis IMU</strong> (for high-rate angular velocity & acceleration), and <strong className="text-white">Wheel Encoders</strong> (for wheel odometry).
             </p>
-            <p className="text-sm text-slate-300">
-              In standard robotics stacks (like default ROS 2 <code className="text-cyan-300 bg-cyan-950/60 px-1.5 py-0.5 rounded">robot_localization</code>), the Extended Kalman Filter (EKF) is configured with <em>static</em>, hardcoded measurement covariance matrices (<strong className="text-white">R</strong>). When real-world hazards occur—such as wheels slipping on wet tile, LiDAR beams failing in dust, or gyroscopes accumulating thermal drift—the filter continues to trust corrupted sensor measurements as if they were perfectly accurate. This causes severe localization drift, warped maps, missed obstacles, and complete navigation failure.
+            <p className="text-sm text-slate-700">
+              In standard robotics stacks (such as default ROS 2 <code className="text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded">robot_localization</code>), the Extended Kalman Filter (EKF) uses static measurement covariance matrices (<strong>R</strong>). When faults occur, such as wheels slipping on wet tile, LiDAR beams dropping in dust, or gyroscopes accumulating thermal drift, the filter continues to trust unreliable measurements. This can cause localisation drift, distorted maps, and navigation failures.
             </p>
           </div>
 
           {/* Section 2: ResilientNav Innovation */}
           <div className="space-y-2">
-            <div className="flex items-center gap-2 text-emerald-400 font-bold text-sm uppercase tracking-wider font-display">
+            <div className="flex items-center gap-2 text-emerald-700 font-bold text-sm uppercase tracking-wider font-display">
               <Cpu className="w-4 h-4" />
-              2. Our Solution: Online Sensor-Health & Adaptive Covariance
+              2. ResilientNav: Online Sensor Health and Adaptive Covariance
             </div>
-            <p className="text-sm text-slate-300">
-              ResilientNav introduces a real-time, online sensor-health monitoring and measurement uncertainty adaptation layer. The architecture follows a 4-stage pipeline:
+            <p className="text-sm text-slate-700">
+              ResilientNav monitors sensor reliability and adjusts how much each measurement influences the robot&apos;s position estimate:
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
-              <div className="bg-[var(--color-paper-2)] p-3.5 rounded-lg border border-[var(--color-rule)] space-y-1">
-                <span className="text-cyan-400 font-bold text-xs">Stage 1: Statistical Health Scoring</span>
-                <p className="text-xs text-slate-300">
-                  Each sensor stream is evaluated at runtime (0.0 to 1.0). Metrics include valid beam return ratios, Mahalanobis innovation gating, and kinematic wheel slip disparity, smoothed via Exponential Moving Average (EMA) hysteresis.
+              <div className="bg-slate-50 p-3.5 rounded-lg border border-slate-200 space-y-1">
+                <span className="text-sky-700 font-bold text-xs">Stage 1: Statistical Health Scoring</span>
+                <p className="text-xs text-slate-700">
+                  Each sensor stream is scored from 0.0 to 1.0 using valid beam ratios, innovation checks, and wheel-vs-IMU disparity, smoothed with an Exponential Moving Average (EMA).
                 </p>
               </div>
-              <div className="bg-[var(--color-paper-2)] p-3.5 rounded-lg border border-[var(--color-rule)] space-y-1">
-                <span className="text-cyan-400 font-bold text-xs">Stage 2: Continuous Covariance Inflation</span>
-                <p className="text-xs text-slate-300">
-                  Instead of abruptly disconnecting sensors (hard exclusion), ResilientNav exponentially inflates the measurement covariance matrix: <span className="text-cyan-300 font-mono">R_adaptive = R_nominal × e^(λ · (1 - H))</span>. Unreliable sensors are smoothly downweighted.
+              <div className="bg-slate-50 p-3.5 rounded-lg border border-slate-200 space-y-1">
+                <span className="text-sky-700 font-bold text-xs">Stage 2: Polynomial Covariance Scaling</span>
+                <p className="text-xs text-slate-700">
+                  Instead of abruptly disconnecting sensors, ResilientNav scales measurement covariance using <span className="text-sky-700 font-mono">S_k = 1.0 + 50.0 × (1 - H)^2</span> so unreliable readings carry less weight.
                 </p>
               </div>
-              <div className="bg-[var(--color-paper-2)] p-3.5 rounded-lg border border-[var(--color-rule)] space-y-1">
-                <span className="text-cyan-400 font-bold text-xs">Stage 3: Safety Exclusion Gating</span>
-                <p className="text-xs text-slate-300">
-                  If health falls below critical threshold (<span className="text-amber-300 font-mono">H &lt; 0.20</span>), measurements are completely gated out to prevent covariance explosion and filter divergence.
+              <div className="bg-slate-50 p-3.5 rounded-lg border border-slate-200 space-y-1">
+                <span className="text-sky-700 font-bold text-xs">Stage 3: Safety Exclusion Gating</span>
+                <p className="text-xs text-slate-700">
+                  If health falls below the threshold (<span className="text-amber-700 font-mono">H &lt; 0.20</span>), measurements are heavily penalised (or gated out in exclusion mode) to protect the state estimate.
                 </p>
               </div>
-              <div className="bg-[var(--color-paper-2)] p-3.5 rounded-lg border border-[var(--color-rule)] space-y-1">
-                <span className="text-cyan-400 font-bold text-xs">Stage 4: Asymmetric Recovery Hysteresis</span>
-                <p className="text-xs text-slate-300">
-                  When a sensor recovers, trust is restored gradually over multiple confirmation cycles to prevent oscillatory switching (filter chattering).
+              <div className="bg-slate-50 p-3.5 rounded-lg border border-slate-200 space-y-1">
+                <span className="text-sky-700 font-bold text-xs">Stage 4: Gradual Recovery</span>
+                <p className="text-xs text-slate-700">
+                  When a sensor recovers, EMA smoothing restores trust gradually over multiple cycles to avoid oscillatory switching.
                 </p>
               </div>
             </div>
@@ -87,35 +87,35 @@ export default function ProjectGuideModal({ isOpen, onClose }) {
 
           {/* Section 3: Understanding the 3 Trajectories */}
           <div className="space-y-2">
-            <div className="flex items-center gap-2 text-amber-400 font-bold text-sm uppercase tracking-wider font-display">
+            <div className="flex items-center gap-2 text-amber-700 font-bold text-sm uppercase tracking-wider font-display">
               <Layers className="w-4 h-4" />
-              3. What You See in the Live Simulation Viewport
+              3. What You See in the Simulation Viewport
             </div>
             <div className="space-y-2 text-xs">
-              <div className="flex items-start gap-2.5 bg-[var(--color-paper-2)] p-3 rounded-lg border border-emerald-900/50">
-                <span className="w-3 h-3 rounded-full bg-emerald-400 mt-1 shrink-0" />
+              <div className="flex items-start gap-2.5 bg-slate-50 p-3 rounded-lg border border-emerald-200">
+                <span className="w-3 h-3 rounded-full bg-emerald-600 mt-1 shrink-0" />
                 <div>
-                  <strong className="text-emerald-400">Green Dashed Line (Ground Truth):</strong>
-                  <p className="text-slate-300 mt-0.5">
-                    The true physical trajectory of the robot simulated in Gazebo. Represents 100% ground reality.
+                  <strong className="text-emerald-800">Green Line (Ground Truth):</strong>
+                  <p className="text-slate-700 mt-0.5">
+                    The actual physical trajectory of the robot in the simulation.
                   </p>
                 </div>
               </div>
-              <div className="flex items-start gap-2.5 bg-[var(--color-paper-2)] p-3 rounded-lg border border-red-900/50">
-                <span className="w-3 h-3 rounded-full bg-red-400 mt-1 shrink-0" />
+              <div className="flex items-start gap-2.5 bg-slate-50 p-3 rounded-lg border border-red-200">
+                <span className="w-3 h-3 rounded-full bg-red-600 mt-1 shrink-0" />
                 <div>
-                  <strong className="text-red-400">Red Solid Line (Conventional EKF):</strong>
-                  <p className="text-slate-300 mt-0.5">
-                    The estimated position produced by standard ROS 2 navigation. When faults (like wheel slip or LiDAR noise) are active, it drifts off course and crashes.
+                  <strong className="text-red-800">Red Line (Conventional EKF):</strong>
+                  <p className="text-slate-700 mt-0.5">
+                    The estimated position produced by fixed-covariance fusion, which may drift when faults are active.
                   </p>
                 </div>
               </div>
-              <div className="flex items-start gap-2.5 bg-[var(--color-paper-2)] p-3 rounded-lg border border-cyan-900/50">
-                <span className="w-3 h-3 rounded-full bg-cyan-400 mt-1 shrink-0" />
+              <div className="flex items-start gap-2.5 bg-slate-50 p-3 rounded-lg border border-sky-200">
+                <span className="w-3 h-3 rounded-full bg-sky-600 mt-1 shrink-0" />
                 <div>
-                  <strong className="text-cyan-400">Cyan Solid Line (Adaptive ResilientNav):</strong>
-                  <p className="text-slate-300 mt-0.5">
-                    Our adaptive system. When wheel slip occurs, it detects the disparity, scales down wheel trust, and relies on LiDAR and IMU to maintain millimeter-accurate tracking.
+                  <strong className="text-sky-800">Cyan / Blue Line (Adaptive ResilientNav):</strong>
+                  <p className="text-slate-700 mt-0.5">
+                    The adaptive estimate, which lowers trust in degraded odometry or IMU readings and relies more on healthy sensors.
                   </p>
                 </div>
               </div>
@@ -124,12 +124,12 @@ export default function ProjectGuideModal({ isOpen, onClose }) {
 
           {/* Section 4: Validated ROS 2 Packages */}
           <div className="space-y-2">
-            <div className="flex items-center gap-2 text-purple-400 font-bold text-sm uppercase tracking-wider font-display">
+            <div className="flex items-center gap-2 text-slate-800 font-bold text-sm uppercase tracking-wider font-display">
               <GitBranch className="w-4 h-4" />
               4. ROS 2 Package Architecture
             </div>
-            <p className="text-xs text-slate-300">
-              The underlying system is built as 8 modular ROS 2 Jazzy packages, tested with 20 automated unit tests (100% pass) and 30 repeatable Gazebo Harmonic trials:
+            <p className="text-xs text-slate-700">
+              The ROS 2 Jazzy workspace contains 8 packages alongside Python unit tests and a deterministic synthetic experiment runner (<code className="font-mono">experiment_runner.py</code>):
             </p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs font-mono pt-1">
               <div className="bg-[var(--color-paper-2)] p-2 rounded border border-[var(--color-rule)]">

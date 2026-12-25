@@ -57,8 +57,8 @@ export default function PlainEnglishStatusBanner({ snapshot, selectedScenario, a
               <strong>What&apos;s happening ({selectedScenario}):</strong> Fault detected on{' '}
               <span className="text-amber-800 font-semibold">{degraded.join(', ')}</span>.{' '}
               {activeMode === 'conventional'
-                ? 'Standard EKF trusts the broken sensor blindly — watch the red line drift off course.'
-                : 'ResilientNav automatically lowers trust in the bad sensor so the cyan line stays on the green true path.'}
+                ? 'Standard EKF trusts the degraded sensor, so the red estimate drifts off course.'
+                : 'ResilientNav lowers trust in the degraded sensor so the cyan estimate stays closer to the green path.'}
             </>
           )}
         </span>

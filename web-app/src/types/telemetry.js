@@ -42,7 +42,7 @@ export const SCENARIO_PRESETS = {
 
 /**
  * Create an empty/disconnected baseline snapshot.
- * In LIVE ROS MODE, this is used until real ROS 2 messages arrive — never synthetic data.
+ * In LIVE ROS MODE, this is used until real ROS 2 messages arrive; never synthetic data.
  */
 export function createEmptySnapshot(dataSource = DATA_SOURCE_MODES.DEMO) {
   return {
